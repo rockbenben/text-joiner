@@ -17,7 +17,12 @@ export const toLines = (text: string): string[] => {
   return lines;
 };
 
-export const joinColumns = (columnTexts: string[], options: JoinOptions): string => {
+export interface JoinResult {
+  text: string;
+  rowCount: number;
+}
+
+export const joinColumnsWithMeta = (columnTexts: string[], options: JoinOptions): JoinResult => {
   const { template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix } = options;
   const columns = columnTexts.map(toLines);
   const counts = columns.map((c) => c.length);
@@ -36,5 +41,10 @@ export const joinColumns = (columnTexts: string[], options: JoinOptions): string
       }),
     );
   }
-  return prefix + rendered.join(lineSeparator) + suffix;
+  return {
+    text: prefix + rendered.join(lineSeparator) + suffix,
+    rowCount: rendered.length,
+  };
 };
+
+export const joinColumns = (columnTexts: string[], options: JoinOptions): string => joinColumnsWithMeta(columnTexts, options).text;

@@ -1,0 +1,842 @@
+/* Craft Studio surface for Text Joiner:
+   Tier 1 — Full-width Columns Deck (.deck: 1..4 columns side-by-side, 5..8 wrap in 4-col rows)
+   Tier 2 — Split Live Workbench (.workbench: Template & Rules on left, Live Output on right)
+   All colors, borders, radii, and elevation consume globals.css CSS variables
+   directly so light/dark/system themes stay hydration-proof. */
+
+.surface {
+  --tj-mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Shared Card Shell & Header ───────────────────────────────────────── */
+
+.deck,
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-card);
+  container-type: inline-size;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.paneEditor:focus-within {
+  border-color: var(--accent);
+}
+
+.paneResult {
+  border-color: var(--accent-border);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.paneTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.titleDot,
+.titleDotAccent {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.titleDot {
+  background: var(--border-default);
+}
+
+.titleDotAccent {
+  background: var(--accent);
+}
+
+.mismatchPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+  font-family: var(--tj-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ── Tier 1: Columns Deck ─────────────────────────────────────────────── */
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepperLabel {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.stepperGroup {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-subtle);
+  padding: 1px;
+}
+
+.stepperBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.stepperBtn:hover:not(:disabled) {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.stepperBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepperInput {
+  width: 38px;
+}
+
+.stepperInput :global(.ant-input-number-input) {
+  text-align: center;
+  font-family: var(--tj-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding-inline: 2px;
+}
+
+.deckBody {
+  padding: 14px 16px;
+}
+
+.columnsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (min-width: 640px) {
+  .columnsGrid[data-cols="2"],
+  .columnsGrid[data-cols="3"],
+  .columnsGrid[data-cols="4"],
+  .columnsGrid[data-cols="many"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .columnsGrid[data-cols="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .columnsGrid[data-cols="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .columnsGrid[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .columnsGrid[data-cols="4"],
+  .columnsGrid[data-cols="many"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.colCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-surface);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.colCard:hover {
+  border-color: var(--border-default);
+}
+
+.colCard:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.colHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  border-start-start-radius: var(--radius-md, 8px);
+  border-start-end-radius: var(--radius-md, 8px);
+}
+
+.colBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 1px 7px;
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--tj-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.colBadge:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.colBadgeUsed {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.colMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.colCount {
+  font-family: var(--tj-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.colClearBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font-size: 11px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.colClearBtn:hover {
+  color: var(--text-primary);
+  background: var(--border-subtle);
+}
+
+.colAreaWrap {
+  padding: 8px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.colArea {
+  flex: 1;
+  font-family: var(--tj-mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+  padding: 0;
+  background: transparent;
+  resize: vertical;
+}
+
+/* Doubled class specificity outranks antd's borderless inset focus outline */
+.colArea.colArea:focus-visible,
+.area.area:focus-visible,
+.resultArea.resultArea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.deckFooter {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.pasteToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  min-height: 24px;
+}
+
+/* ── Tier 2: Split Live Workbench ─────────────────────────────────────── */
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .workbench {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    align-items: stretch;
+  }
+}
+
+.editorBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.presetPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.presetPill:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.presetPillActive {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.templateBox {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.templateBox:hover {
+  border-color: var(--border-default);
+}
+
+.templateBox:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.area {
+  font-family: var(--tj-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 0;
+  background: transparent;
+}
+
+.tokenRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tokenChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 1px 8px;
+  border-radius: var(--radius-xs, 4px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--tj-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.tokenChip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+}
+
+.tokenChipUsed {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+/* A1 block section for Assembly + Row handling */
+.subSection {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.subHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.subTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.assemblyFormula {
+  font-family: var(--tj-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.assemblyFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+@container (max-width: 380px) {
+  .assemblyFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.compactField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.compactLabel {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.monoInput {
+  font-family: var(--tj-mono);
+}
+
+.subDivider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 2px 0;
+}
+
+.rowHandling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.alignGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.skipToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  min-height: 24px;
+  white-space: nowrap;
+}
+
+/* Saved templates chip flow */
+.savedSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.savedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.savedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.savedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 28px;
+  padding-inline-start: 8px;
+  padding-inline-end: 2px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.savedChip:hover {
+  border-color: var(--border-default);
+}
+
+.savedChipActive {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.savedChipBtn {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  min-width: 0;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-align: start;
+}
+
+.savedChipActive .savedChipBtn {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.savedChipRemove {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.savedChipRemove:hover {
+  color: var(--text-primary);
+  background: var(--border-subtle);
+}
+
+/* ── Right Pane: Live Result / Scenario Examples ──────────────────────── */
+
+.resultBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 6px;
+  min-height: 260px;
+}
+
+.resultBody :global(.ant-input) {
+  flex: 1;
+  min-height: 220px;
+  resize: vertical;
+}
+
+.resultArea {
+  flex: 1;
+  font-family: var(--tj-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 0;
+  background: transparent;
+}
+
+.foot {
+  padding: 0 16px 12px;
+}
+
+.stateBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 16px;
+}
+
+.emptyHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.emptyBadge {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md, 8px);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.emptyHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 44ch;
+}
+
+.exampleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+@container (max-width: 440px) {
+  .exampleGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.exampleCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  text-align: start;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+}
+
+.exampleCard:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+
+.exampleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exampleLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.exampleMeta {
+  font-family: var(--tj-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.exampleArrow {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-tertiary);
+}
+
+.exampleOutput {
+  margin: 0;
+  font-family: var(--tj-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck,
+  .pane,
+  .stepperBtn,
+  .colCard,
+  .colBadge,
+  .colClearBtn,
+  .presetPill,
+  .templateBox,
+  .tokenChip,
+  .savedChip,
+  .savedChipRemove,
+  .exampleCard {
+    transition: none;
+  }
+
+  .exampleCard:hover {
+    transform: none;
+  }
+}

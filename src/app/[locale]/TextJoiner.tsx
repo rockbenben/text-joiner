@@ -1,36 +1,40 @@
 "use client";
 import React, { useMemo, useState, useRef, useEffect } from "react";
-import { Button, Input, InputNumber, Typography, Form, Space, Segmented, Switch, Flex, Row, Col, Tooltip, Divider, Select, Modal, Popconfirm, theme, App, type GetRef, Card } from "antd";
-import { SettingOutlined, InboxOutlined, ClearOutlined, MergeCellsOutlined, ExperimentOutlined, PlusOutlined, SaveOutlined, DeleteOutlined, ImportOutlined, ExportOutlined } from "@ant-design/icons";
+import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Switch, Tooltip, type GetRef } from "antd";
+import {
+  ClearOutlined,
+  CloseOutlined,
+  CopyOutlined,
+  DownloadOutlined,
+  ExportOutlined,
+  ImportOutlined,
+  MergeCellsOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  SaveOutlined,
+} from "@ant-design/icons";
 import { useTranslations } from "next-intl";
-import ResultCard from "@/app/components/ResultCard";
-import ToggleRow from "@/app/components/styled/ToggleRow";
+import StatsFooter from "@/app/components/StatsFooter";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
 import { useTextStats } from "@/app/hooks/useTextStats";
-import { downloadFile, parseEscapeChars } from "@/app/utils";
-import { joinColumns, toLines, type JoinOptions } from "./joinColumns";
 import { usePresetCollection } from "@/app/hooks/usePresetCollection";
-import type { JoinerPreset } from "./joinerConfig";
-import { serializeJoinerConfig, parseJoinerConfig, MAX_COLUMNS, type JoinerSettings } from "./joinerConfig";
-import { buildPresets, type BuiltinPreset } from "./joinerPresetsDefs";
+import { useFileExport } from "@/app/hooks/useFileExport";
+import { parseEscapeChars } from "@/app/utils";
+import styles from "./textJoiner.module.css";
+import { joinColumns, joinColumnsWithMeta, toLines, type JoinOptions } from "./joinColumns";
+import { serializeJoinerConfig, parseJoinerConfig, MAX_COLUMNS, type JoinerPreset, type JoinerSettings } from "./joinerConfig";
+import { buildPresets, JOINER_EXAMPLES, type BuiltinPreset, type JoinerExample } from "./joinerPresetsDefs";
 import { extendTemplate } from "./extendTemplate";
 import { parseTable } from "./parseTable";
-import { useFileExport } from "@/app/hooks/useFileExport";
 
 const { TextArea } = Input;
-const { Text } = Typography;
 
-// 语言中立的示例数据（名字 + 数量），一眼演示「逐行对齐 + 套模板」，无需按语种翻译
-const EXAMPLE_COLUMNS = ["Alice\nBob\nCarol", "12\n15\n9"];
-
-// 预设行内预览：用每列 2 行的样例跑一遍，展示实际产出形状（a1/a2、b1/b2…）
-const previewColumns = (n: number) => Array.from({ length: n }, (_, i) => `${String.fromCharCode(97 + i)}1\n${String.fromCharCode(97 + i)}2`);
+const countFormatter = new Intl.NumberFormat("en-US");
 
 const TextJoiner = () => {
   const t = useTranslations("TextJoiner");
   const tCommon = useTranslations("common");
-  const { token } = theme.useToken();
   const { copyToClipboard } = useCopyToClipboard();
   const { message } = App.useApp();
   const exportFile = useFileExport();
@@ -51,7 +55,7 @@ const TextJoiner = () => {
   // Excel/表格粘贴自动拆列。默认开（常见诉求）；关掉则含 Tab 文本整块进单框（逃生舱）。
   const [autoSplitPaste, setAutoSplitPaste] = useLocalStorage("text-joiner-autoSplitPaste", true);
 
-  // 点列头 {N} 芯片把占位符插到模板光标处：需拿到 textarea DOM 读/写选区
+  // 点 {N} 芯片把占位符插到模板光标处：需拿到 textarea DOM 读/写选区
   const templateRef = useRef<GetRef<typeof TextArea>>(null);
   const pendingCaret = useRef<number | null>(null);
 
@@ -60,15 +64,33 @@ const TextJoiner = () => {
   const cols = useMemo(() => Array.from({ length: colCount }, (_, i) => columnValues[i] ?? ""), [colCount, columnValues]);
   const presets = useMemo(() => buildPresets(cols.length), [cols.length]);
 
+  const usedPlaceholders = useMemo(() => {
+    const set = new Set<number>();
+    const re = /\{(\d+)\}/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(template)) !== null) {
+      const idx = Number(m[1]);
+      if (idx >= 1 && idx <= colCount) set.add(idx);
+    }
+    return set;
+  }, [template, colCount]);
+
   // 已解转义的最终选项（UI 层负责 parseEscapeChars，纯函数收到字面值）
   const options: JoinOptions = useMemo(
     () => ({ template, alignMode, skipEmptyRows, lineSeparator: parseEscapeChars(lineSeparator), prefix: parseEscapeChars(prefix), suffix: parseEscapeChars(suffix) }),
-    [template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix]
+    [template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix],
   );
 
+  const lineCounts = useMemo(() => cols.map((c) => toLines(c).length), [cols]);
   const hasContent = cols.some((c) => c.trim());
+  const hasRowMismatch = hasContent && cols.length > 1 && new Set(lineCounts).size > 1;
+
   // 实时结果：有内容且模板非空才计算；空结果的三种成因由输出区分别提示
-  const result = useMemo(() => (hasContent && template ? joinColumns(cols, options) : ""), [hasContent, template, cols, options]);
+  const joined = useMemo(
+    () => (hasContent && template ? joinColumnsWithMeta(cols, options) : { text: "", rowCount: 0 }),
+    [hasContent, template, cols, options],
+  );
+  const result = joined.text;
   const resultStats = useTextStats(result);
 
   // 命名自定义模板(模板 + 连接符 + 前缀 + 后缀四件套)的增删改查。编辑字段后不自动清
@@ -89,12 +111,12 @@ const TextJoiner = () => {
     if (joinerStore.activeId) joinerStore.update(joinerStore.activeId, { template, lineSeparator, prefix, suffix });
   };
 
-  const handleExport = () => {
+  const handleExportConfig = () => {
     const settings: JoinerSettings = { template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix, columnCount: cols.length };
     void exportFile(serializeJoinerConfig(joinerStore.items, settings), "text-joiner-config.json", "application/json");
   };
 
-  const handleImport = () => {
+  const handleImportConfig = () => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".json";
@@ -201,17 +223,15 @@ const TextJoiner = () => {
     } else {
       // 手打/自定义模板：可生成形状则随列数扩/截（不动连接符/前后缀）。
       // 直接 setter，不经模板 onChange，故不改 activeBuiltinKey（本分支下已空）。
-      const t = extendTemplate(template, clamped);
-      if (t !== template) setTemplate(t);
+      const nextTemplate = extendTemplate(template, clamped);
+      if (nextTemplate !== template) setTemplate(nextTemplate);
     }
   };
 
-  const loadExample = () => {
-    changeColumnCount(2);
-    setColumnValues(EXAMPLE_COLUMNS);
-  };
+  // 预设行内预览：用每列 2 行的样例跑一遍，展示实际产出形状（a1/a2、b1/b2…）
+  const previewColumns = (n: number) => Array.from({ length: n }, (_, i) => `${String.fromCharCode(97 + i)}1\n${String.fromCharCode(97 + i)}2`);
 
-  const presetPreview = (p: (typeof presets)[number]) =>
+  const presetPreview = (p: BuiltinPreset) =>
     joinColumns(previewColumns(cols.length), {
       template: p.template,
       alignMode: "pad",
@@ -221,298 +241,488 @@ const TextJoiner = () => {
       suffix: parseEscapeChars(p.suffix),
     });
 
-  const sectionLabel = (text: string) => (
-    <Text type="secondary" className="!mb-2 !block !text-xs !font-medium !tracking-wide">
-      {text}
-    </Text>
+  const examplePreviews = useMemo(
+    () =>
+      JOINER_EXAMPLES.map((ex) => {
+        const preset = buildPresets(ex.columns.length).find((p) => p.key === ex.presetKey);
+        const full = preset
+          ? joinColumns(ex.columns, {
+              template: preset.template,
+              alignMode: "pad",
+              skipEmptyRows: true,
+              lineSeparator: parseEscapeChars(preset.lineSeparator),
+              prefix: parseEscapeChars(preset.prefix),
+              suffix: parseEscapeChars(preset.suffix),
+            })
+          : "";
+        const lines = full.split("\n");
+        const previewLines = lines.slice(0, 3);
+        const preview = lines.length > 3 ? [...previewLines, "…"].join("\n") : previewLines.join("\n");
+        const maxRows = Math.max(...ex.columns.map((c) => toLines(c).length));
+        return {
+          ...ex,
+          colCount: ex.columns.length,
+          rowCount: maxRows,
+          preview,
+        };
+      }),
+    [],
   );
 
+  const applyExample = (ex: JoinerExample) => {
+    const nextCols = ex.columns.length;
+    const preset = buildPresets(nextCols).find((p) => p.key === ex.presetKey);
+    setColumnCount(nextCols);
+    setColumnValues(ex.columns);
+    if (preset) applyBuiltin(preset);
+  };
+
+  const colsGridTier = colCount <= 4 ? String(colCount) : "many";
+
   return (
-    <>
-      <Row gutter={[16, 16]}>
-        {/* 左：列输入 */}
-        <Col xs={24} lg={16}>
-          {/* 撑满行高：右侧配置列固定 ~758px，而列输入原本只有 353px —— 左半屏
-              下方空着 400px，正好是这个工具最需要的东西（粘贴区）。lg 以下两列
-              堆叠，Col 高度按内容走，h-full 自动失效。 */}
-          <Card
-            className="h-full flex flex-col"
-            styles={{ body: { flex: 1, display: "flex", flexDirection: "column", minHeight: 0 } }}
-            title={
-              <Space>
-                <InboxOutlined /> {t("columnsTitle")}
-              </Space>
-            }
-            extra={
-              <Space wrap>
-                {/* 列数放在它作用的列区旁边；减小列数不截断内容：超出列休眠保留，
-                    调回即恢复，输出只读取前 N 列（cols 派生） */}
-                <Space size={4}>
-                  <Text type="secondary" className="!text-xs">
-                    {t("columnCount")}
-                  </Text>
+    <div className={styles.surface}>
+      <div className={styles.workspace}>
+        {/* ── Tier 1: Full-width Columns Deck ─────────────────────────────────── */}
+        <section className={styles.deck} aria-label={t("columnsTitle")}>
+          <div className={styles.head}>
+            <span className={styles.paneTitle}>
+              <span className={styles.titleDot} aria-hidden />
+              {t("columnsTitle")}
+            </span>
+            {hasRowMismatch && <span className={styles.mismatchPill}>{t("rowsMismatch")}</span>}
+            <span className={styles.spacer} />
+            <div className={styles.tools}>
+              {/* 减小列数不截断内容：超出列休眠保留，调回即恢复，输出只读取前 N 列 */}
+              <div className={styles.stepper}>
+                <span className={styles.stepperLabel}>{t("columnCount")}</span>
+                <div className={styles.stepperGroup}>
+                  <button
+                    type="button"
+                    className={styles.stepperBtn}
+                    disabled={colCount <= 1}
+                    onClick={() => changeColumnCount(colCount - 1)}
+                    aria-label={t("removeColumn")}
+                  >
+                    <MinusOutlined aria-hidden />
+                  </button>
                   <InputNumber
                     size="small"
+                    variant="borderless"
+                    controls={false}
                     min={1}
                     max={MAX_COLUMNS}
                     precision={0}
-                    value={cols.length}
+                    value={colCount}
                     onChange={(value) => changeColumnCount(value ?? 1)}
-                    className="!w-16"
+                    className={styles.stepperInput}
                     aria-label={t("columnCount")}
                   />
-                </Space>
-                <Button type="text" danger size="small" icon={<ClearOutlined />} disabled={!hasContent} onClick={() => setColumnValues([])} aria-label={tCommon("clearAll")}>
-                  {tCommon("clearAll")}
-                </Button>
-              </Space>
-            }>
-            {/* 开关兼发现性：一行说明整表粘贴入口，Switch 让不想拆列的人关掉（逃生舱） */}
-            <Flex component="label" className="cursor-pointer" align="center" gap={8} style={{ marginBottom: 12 }}>
-              <Switch size="small" checked={autoSplitPaste} onChange={setAutoSplitPaste} aria-label={t("autoSplitPaste")} />
-              <Text type="secondary" className="!text-xs">
-                {t("pasteHint")}
-              </Text>
-            </Flex>
-            <Row gutter={[16, 16]} style={{ flex: 1, minHeight: 0 }}>
-              {cols.map((val, i) => (
-                <Col xs={24} md={cols.length === 1 ? 24 : 12} key={i} style={{ display: "flex", flexDirection: "column" }}>
-                  <Flex justify="space-between" align="center" className="!mb-1">
-                    {/* {N} 用强调色对应右侧模板占位符；点击即把该占位符插到模板光标处，
-                        把这个招牌 motif 变成真控件（onMouseDown 阻断默认，保住模板焦点与光标） */}
-                    <Tooltip title={t("insertPlaceholder", { num: i + 1 })}>
-                      <Text
-                        code
-                        role="button"
-                        tabIndex={0}
-                        aria-label={t("insertPlaceholder", { num: i + 1 })}
-                        className="!text-sm !cursor-pointer transition-opacity hover:!opacity-70"
-                        // inline-flex + minHeight 24: 芯片本来 38×20,作为 role="button"
-                        // 差 4px 够不到 WCAG 2.2 SC 2.5.8 的 24×24。撑高不改字号也不改行位。
-                        // ⚠ 强调色走 var(--accent-text)（种子蓝）而不是 --accent ——
-                        // 后者被 AccentSync 同步成 antd 暗色派生值，压在卡片底上
-                        // 够不到 WCAG AA 的 4.5:1；种子蓝两个主题都够。
-                        style={{ color: "var(--accent-text)", display: "inline-flex", alignItems: "center", minHeight: 24 }}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => insertPlaceholder(i + 1)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            insertPlaceholder(i + 1);
-                          }
-                        }}>
-                        {`{${i + 1}}`}
-                      </Text>
-                    </Tooltip>
-                    <Text type="secondary" className="!text-xs">
-                      {t("lineCount", { count: toLines(val).length })}
-                    </Text>
-                  </Flex>
-                  {/* rows 只做 lg 以下堆叠时的高度基线；lg 并排时 flex:1 接管 */}
-                  <TextArea
-                    rows={8}
-                    style={{ flex: 1, minHeight: 176 }}
-                    value={val}
-                    onChange={(e) => setColumnValue(i, e.target.value)}
-                    onPaste={handleColumnPaste}
-                    dir="auto"
-                    placeholder={t("columnPlaceholder", { num: i + 1 })}
-                    aria-label={`{${i + 1}}`}
-                  />
-                </Col>
-              ))}
-            </Row>
-          </Card>
-        </Col>
+                  <button
+                    type="button"
+                    className={styles.stepperBtn}
+                    disabled={colCount >= MAX_COLUMNS}
+                    onClick={() => changeColumnCount(colCount + 1)}
+                    aria-label={t("addColumn")}
+                  >
+                    <PlusOutlined aria-hidden />
+                  </button>
+                </div>
+              </div>
+              <Button
+                type="text"
+                danger
+                size="small"
+                icon={<ClearOutlined aria-hidden />}
+                disabled={!hasContent}
+                onClick={() => setColumnValues([])}
+                aria-label={tCommon("clearAll")}
+              >
+                {tCommon("clearAll")}
+              </Button>
+            </div>
+          </div>
 
-        {/* 右：配置（输出格式 / 处理方式两组） */}
-        <Col xs={24} lg={8}>
-          <Card
-            title={
-              <Space>
-                <SettingOutlined /> {tCommon("configuration")}
-              </Space>
-            }
-            extra={
-              <Space>
+          <div className={styles.deckBody}>
+            <div className={styles.columnsGrid} data-cols={colsGridTier}>
+              {cols.map((val, i) => {
+                const colNum = i + 1;
+                const isUsed = usedPlaceholders.has(colNum);
+                return (
+                  <div key={i} className={styles.colCard}>
+                    <div className={styles.colHead}>
+                      <Tooltip title={t("insertPlaceholder", { num: colNum })}>
+                        <button
+                          type="button"
+                          className={`${styles.colBadge} ${isUsed ? styles.colBadgeUsed : ""}`}
+                          aria-label={t("insertPlaceholder", { num: colNum })}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => insertPlaceholder(colNum)}
+                        >
+                          {`{${colNum}}`}
+                        </button>
+                      </Tooltip>
+                      <div className={styles.colMeta}>
+                        <span className={styles.colCount}>{tCommon("lineCount", { count: lineCounts[i] })}</span>
+                        {val !== "" && (
+                          <button
+                            type="button"
+                            className={styles.colClearBtn}
+                            aria-label={t("clearColumn", { num: colNum })}
+                            onClick={() => setColumnValue(i, "")}
+                          >
+                            <CloseOutlined aria-hidden />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className={styles.colAreaWrap}>
+                      <TextArea
+                        variant="borderless"
+                        rows={colCount > 4 ? 4 : 5}
+                        className={styles.colArea}
+                        value={val}
+                        onChange={(e) => setColumnValue(i, e.target.value)}
+                        onPaste={handleColumnPaste}
+                        dir="auto"
+                        placeholder={t("columnPlaceholder", { num: colNum })}
+                        aria-label={`{${colNum}}`}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={styles.deckFooter}>
+            <label className={styles.pasteToggle}>
+              <Switch size="small" checked={autoSplitPaste} onChange={setAutoSplitPaste} aria-label={t("autoSplitPaste")} />
+              <span>{t("pasteHint")}</span>
+            </label>
+          </div>
+        </section>
+
+        {/* ── Tier 2: Split Live Workbench ────────────────────────────────────── */}
+        <div className={styles.workbench}>
+          {/* Left Pane: Template, Presets, Assembly & Row Handling */}
+          <section className={`${styles.pane} ${styles.paneEditor}`}>
+            <div className={styles.head}>
+              <span className={styles.paneTitle}>
+                <span className={styles.titleDot} aria-hidden />
+                {t("template")}
+              </span>
+              <span className={styles.spacer} />
+              <span className={styles.tools}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<SaveOutlined aria-hidden />}
+                  disabled={!template.trim()}
+                  onClick={() => {
+                    setPresetName("");
+                    setPresetModalOpen(true);
+                  }}
+                  aria-label={t("presetSaveAs")}
+                >
+                  {t("presetSaveAs")}
+                </Button>
                 <Tooltip title={t("importConfig")}>
-                  <Button size="small" type="text" icon={<ImportOutlined />} onClick={handleImport} aria-label={t("importConfig")} />
+                  <Button size="small" type="text" icon={<ImportOutlined aria-hidden />} onClick={handleImportConfig} aria-label={t("importConfig")} />
                 </Tooltip>
                 <Tooltip title={t("exportConfig")}>
-                  <Button size="small" type="text" icon={<ExportOutlined />} onClick={handleExport} aria-label={t("exportConfig")} />
+                  <Button size="small" type="text" icon={<ExportOutlined aria-hidden />} onClick={handleExportConfig} aria-label={t("exportConfig")} />
                 </Tooltip>
-              </Space>
-            }>
-            <Form layout="vertical" className="[&_.ant-form-item]:!mb-3">
-              {/* 首组(模板/预设/我的模板)是面板主内容，字段标签「逐行模板」已命名，
-                  不再顶一个与之重复的「逐行格式」小标题；小标题只留给下面两个次级组 */}
-              <Form.Item label={t("template")}>
-                {/* 最高频编辑、内容是代码式（{1},{2}、括号、Tab）——等宽 + 加大 + 更高，
-                    做配置面板的焦点控件，与列头 {N} chip / 预设预览 / 结构提示的等宽风格统一 */}
-                <TextArea ref={templateRef} autoSize={{ minRows: 2, maxRows: 8 }} className="!font-mono !text-base" value={template} onChange={(e) => { setTemplate(e.target.value); setActiveBuiltinKey(""); }} aria-label={t("template")} />
-                {/* 语法提示紧贴字段（不再用 help 落到预设下方，读序回到 字段→怎么用→预设） */}
-                <Text type="secondary" className="!mt-1 !block !text-xs">
-                  {t("templateHint")}
-                </Text>
-                {/* 预设是次级快捷入口：用无边框 text 收敛权重，让主控件模板与下方真正的设置
-                    项不被一排带框按钮压过；保留名称与悬停预览。选中项 primary 高亮。 */}
-                <Flex wrap gap={4} className="!mt-2">
-                  {presets.map((p) => (
+              </span>
+            </div>
+
+            <div className={styles.editorBody}>
+              {/* 8 Built-in Presets */}
+              <div className={styles.presetRow}>
+                {presets.map((p) => {
+                  const active = activeBuiltinKey === p.key;
+                  return (
                     <Tooltip key={p.key} title={<pre className="!m-0 !whitespace-pre-wrap !font-mono !text-xs">{presetPreview(p)}</pre>}>
-                      <Button size="small" type={activeBuiltinKey === p.key ? "primary" : "text"} onClick={() => applyBuiltin(p)}>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        className={`${styles.presetPill} ${active ? styles.presetPillActive : ""}`}
+                        onClick={() => applyBuiltin(p)}
+                      >
                         {t(p.key)}
-                      </Button>
+                      </button>
                     </Tooltip>
-                  ))}
-                </Flex>
-              </Form.Item>
-
-              <Form.Item label={t("myTemplates")}>
-                <Space.Compact style={{ width: "100%" }}>
-                  <Select
-                    style={{ flex: 1 }}
-                    placeholder={t("presetSelectPlaceholder")}
-                    aria-label={t("myTemplates")}
-                    value={joinerStore.activeId || undefined}
-                    onChange={(v) => { loadJoinerPreset(v); setActiveBuiltinKey(""); }}
-                    allowClear
-                    onClear={() => { loadJoinerPreset(""); setActiveBuiltinKey(""); }}
-                    options={joinerStore.items.map((p) => ({ label: p.name, value: p.id }))}
-                  />
-                  <Tooltip title={t("presetSaveAs")}>
-                    <Button
-                      icon={<PlusOutlined />}
-                      aria-label={t("presetSaveAs")}
-                      onClick={() => {
-                        setPresetName("");
-                        setPresetModalOpen(true);
-                      }}
-                    />
-                  </Tooltip>
-                  <Tooltip title={t("presetUpdate")}>
-                    <Button
-                      icon={<SaveOutlined />}
-                      disabled={!joinerStore.activeId}
-                      aria-label={t("presetUpdate")}
-                      onClick={() => {
-                        updateJoinerPreset();
-                        message.success(t("presetUpdated"));
-                      }}
-                    />
-                  </Tooltip>
-                  <Popconfirm
-                    title={t("presetDeleteConfirm")}
-                    disabled={!joinerStore.activeId}
-                    onConfirm={() => {
-                      joinerStore.remove(joinerStore.activeId);
-                      message.success(t("presetDeleted"));
-                    }}>
-                    <Tooltip title={t("presetDelete")}>
-                      <Button danger icon={<DeleteOutlined />} disabled={!joinerStore.activeId} aria-label={t("presetDelete")} />
-                    </Tooltip>
-                  </Popconfirm>
-                </Space.Compact>
-              </Form.Item>
-
-              <Divider className="!my-3" />
-
-              {/* 「整体拼接」组：连接符/前缀/后缀 定义各行如何组装成整段输出。
-                  微提示用结构式一眼说明 prefix + 行.join(连接符) + suffix（结构即信息）。 */}
-              <div className="!mb-2">
-                <Text type="secondary" className="!block !text-xs !font-medium !tracking-wide">
-                  {t("sectionAssembly")}
-                </Text>
-                <Text type="secondary" className="!block !font-mono" style={{ fontSize: 11 }}>
-                  {t("assemblyHint")}
-                </Text>
+                  );
+                })}
               </div>
 
-              {/* 转义清单挂 label tooltip：常显时是两行说明压着一行控件，而且
-                  prefix/suffix 同样走 parseEscapeChars，此前只有连接符写了说明。 */}
-              <Form.Item label={t("lineSeparator")} tooltip={tCommon("supportEscapeChars")}>
-                <Input value={lineSeparator} onChange={(e) => { setLineSeparator(e.target.value); setActiveBuiltinKey(""); }} aria-label={t("lineSeparator")} />
-              </Form.Item>
-
-              <Row gutter={8}>
-                <Col span={12}>
-                  <Form.Item label={t("prefix")} tooltip={tCommon("supportEscapeChars")}>
-                    <Input value={prefix} onChange={(e) => { setPrefix(e.target.value); setActiveBuiltinKey(""); }} aria-label={t("prefix")} allowClear />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label={t("suffix")} tooltip={tCommon("supportEscapeChars")}>
-                    <Input value={suffix} onChange={(e) => { setSuffix(e.target.value); setActiveBuiltinKey(""); }} aria-label={t("suffix")} allowClear />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Divider className="!my-3" />
-
-              {sectionLabel(t("sectionRows"))}
-              <Form.Item
-                label={
-                  <Tooltip title={t("alignModeTooltip")}>
-                    <span>{t("alignMode")}</span>
-                  </Tooltip>
-                }>
-                <Segmented
-                  block
-                  value={alignMode}
-                  onChange={(v) => setAlignMode(v as typeof alignMode)}
-                  options={[
-                    { label: t("alignPad"), value: "pad" },
-                    { label: t("alignTruncate"), value: "truncate" },
-                  ]}
+              {/* Focal Monospace Template Box */}
+              <div className={styles.templateBox}>
+                <TextArea
+                  ref={templateRef}
+                  variant="borderless"
+                  autoSize={{ minRows: 2, maxRows: 6 }}
+                  className={styles.area}
+                  value={template}
+                  onChange={(e) => {
+                    setTemplate(e.target.value);
+                    setActiveBuiltinKey("");
+                  }}
+                  dir="auto"
+                  aria-label={t("template")}
                 />
-              </Form.Item>
+              </div>
 
-              <Form.Item className="!mb-0">
-                <ToggleRow label={t("skipEmptyRows")} tooltip={t("skipEmptyRowsTooltip")}>
-                  <Switch size="small" checked={skipEmptyRows} onChange={setSkipEmptyRows} aria-label={t("skipEmptyRows")} />
-                </ToggleRow>
-              </Form.Item>
-            </Form>
-          </Card>
-        </Col>
-      </Row>
+              {/* Quick Placeholder Insertion Chips */}
+              <div className={styles.tokenRow}>
+                {cols.map((_, i) => {
+                  const colNum = i + 1;
+                  const isUsed = usedPlaceholders.has(colNum);
+                  return (
+                    <Tooltip key={colNum} title={t("insertPlaceholder", { num: colNum })}>
+                      <button
+                        type="button"
+                        className={`${styles.tokenChip} ${isUsed ? styles.tokenChipUsed : ""}`}
+                        aria-label={t("insertPlaceholder", { num: colNum })}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => insertPlaceholder(colNum)}
+                      >
+                        {`{${colNum}}`}
+                      </button>
+                    </Tooltip>
+                  );
+                })}
+              </div>
 
-      {/* 输出：随输入实时更新。空结果按成因给出不同引导 */}
-      <div className="!mt-4">
-        {result ? (
-          <div className="editorial-rise">
-            <ResultCard content={result} stats={resultStats} onCopy={() => copyToClipboard(result)} onExport={() => downloadFile(result, "joined_text.txt")} />
-          </div>
-        ) : (
-          // 强调条走 --accent：同上,token.colorPrimary 在亮色下会拿到暗色值
-          <Card title={tCommon("result")} style={{ borderTop: "2px solid var(--accent)" }}>
-            <Flex vertical align="center" justify="center" gap={12} className="!py-10 !text-center">
-              <MergeCellsOutlined style={{ fontSize: 32, color: token.colorTextQuaternary }} />
-              {!hasContent ? (
-                <>
-                  <div>
-                    <Text className="!block !text-base">{t("emptyTitle")}</Text>
-                    <Text type="secondary" className="!text-sm">
-                      {t("emptyHint")}
-                    </Text>
+              <p className={styles.hint}>{t("templateHint")}</p>
+
+              {/* A1 Sub-section: Assembly + Row Handling */}
+              <div className={styles.subSection}>
+                <div className={styles.subHeader}>
+                  <span className={styles.subTitle}>{t("sectionAssembly")}</span>
+                  <span className={styles.assemblyFormula}>{t("assemblyHint")}</span>
+                </div>
+
+                <div className={styles.assemblyFields}>
+                  <div className={styles.compactField}>
+                    <Tooltip title={tCommon("supportEscapeChars")}>
+                      <label htmlFor="tj-line-separator" className={styles.compactLabel}>
+                        {t("lineSeparator")}
+                      </label>
+                    </Tooltip>
+                    <Input
+                      id="tj-line-separator"
+                      size="small"
+                      className={styles.monoInput}
+                      value={lineSeparator}
+                      onChange={(e) => {
+                        setLineSeparator(e.target.value);
+                        setActiveBuiltinKey("");
+                      }}
+                      aria-label={t("lineSeparator")}
+                    />
                   </div>
-                  <Button icon={<ExperimentOutlined aria-hidden />} onClick={loadExample}>
-                    {t("loadExample")}
-                  </Button>
-                </>
-              ) : (
-                <Text type="secondary" className="!text-sm">
-                  {template ? t("emptyResult") : t("templateEmptyHint")}
-                </Text>
+                  <div className={styles.compactField}>
+                    <Tooltip title={tCommon("supportEscapeChars")}>
+                      <label htmlFor="tj-prefix" className={styles.compactLabel}>
+                        {t("prefix")}
+                      </label>
+                    </Tooltip>
+                    <Input
+                      id="tj-prefix"
+                      size="small"
+                      className={styles.monoInput}
+                      value={prefix}
+                      onChange={(e) => {
+                        setPrefix(e.target.value);
+                        setActiveBuiltinKey("");
+                      }}
+                      aria-label={t("prefix")}
+                      allowClear
+                    />
+                  </div>
+                  <div className={styles.compactField}>
+                    <Tooltip title={tCommon("supportEscapeChars")}>
+                      <label htmlFor="tj-suffix" className={styles.compactLabel}>
+                        {t("suffix")}
+                      </label>
+                    </Tooltip>
+                    <Input
+                      id="tj-suffix"
+                      size="small"
+                      className={styles.monoInput}
+                      value={suffix}
+                      onChange={(e) => {
+                        setSuffix(e.target.value);
+                        setActiveBuiltinKey("");
+                      }}
+                      aria-label={t("suffix")}
+                      allowClear
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.subDivider} />
+
+                <div className={styles.rowHandling} role="group" aria-label={t("sectionRows")}>
+                  <div className={styles.alignGroup}>
+                    <Tooltip title={t("alignModeTooltip")}>
+                      <span className={styles.fieldLabel}>{t("alignMode")}</span>
+                    </Tooltip>
+                    <Segmented
+                      size="small"
+                      value={alignMode}
+                      onChange={(v) => setAlignMode(v as typeof alignMode)}
+                      options={[
+                        { label: t("alignPad"), value: "pad" },
+                        { label: t("alignTruncate"), value: "truncate" },
+                      ]}
+                    />
+                  </div>
+
+                  <Tooltip title={t("skipEmptyRowsTooltip")}>
+                    <label className={styles.skipToggle}>
+                      <Switch size="small" checked={skipEmptyRows} onChange={setSkipEmptyRows} aria-label={t("skipEmptyRows")} />
+                      <span>{t("skipEmptyRows")}</span>
+                    </label>
+                  </Tooltip>
+                </div>
+              </div>
+
+              {/* Saved User Templates */}
+              {joinerStore.items.length > 0 && (
+                <div className={styles.savedSection}>
+                  <div className={styles.savedHeader}>
+                    <span className={styles.fieldLabel}>{t("myTemplates")}</span>
+                    {joinerStore.activeId && (
+                      <Button
+                        size="small"
+                        type="text"
+                        icon={<SaveOutlined aria-hidden />}
+                        onClick={() => {
+                          updateJoinerPreset();
+                          message.success(t("presetUpdated"));
+                        }}
+                      >
+                        {t("presetUpdate")}
+                      </Button>
+                    )}
+                  </div>
+                  <div className={styles.savedList} role="list" aria-label={t("myTemplates")}>
+                    {joinerStore.items.map((item) => {
+                      const isActive = item.id === joinerStore.activeId;
+                      return (
+                        <div key={item.id} role="listitem" className={`${styles.savedChip} ${isActive ? styles.savedChipActive : ""}`}>
+                          <button
+                            type="button"
+                            className={styles.savedChipBtn}
+                            title={item.template}
+                            onClick={() => {
+                              loadJoinerPreset(item.id);
+                              setActiveBuiltinKey("");
+                            }}
+                          >
+                            {item.name}
+                          </button>
+                          <Popconfirm
+                            title={t("presetDeleteConfirm")}
+                            onConfirm={() => {
+                              joinerStore.remove(item.id);
+                              message.success(t("presetDeleted"));
+                            }}
+                          >
+                            <button type="button" className={styles.savedChipRemove} aria-label={t("presetDelete")}>
+                              ×
+                            </button>
+                          </Popconfirm>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
-            </Flex>
-          </Card>
-        )}
+            </div>
+          </section>
+
+          {/* Right Pane: Live Output / Scenario Examples / Empty Causes */}
+          <section className={`${styles.pane} ${styles.paneResult}`}>
+            <div className={styles.head}>
+              <span className={styles.paneTitle}>
+                <span className={styles.titleDotAccent} aria-hidden />
+                {tCommon("result")}
+              </span>
+              {result && joined.rowCount > 0 && (
+                <span className={styles.countBadge}>{t("itemCount", { count: countFormatter.format(joined.rowCount) })}</span>
+              )}
+              <span className={styles.spacer} />
+              {result && (
+                <span className={styles.tools}>
+                  <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(result)}>
+                    {tCommon("copy")}
+                  </Button>
+                  <Button type="primary" size="small" icon={<DownloadOutlined aria-hidden />} onClick={() => void exportFile(result, "joined_text.txt")}>
+                    {tCommon("exportFile")}
+                  </Button>
+                </span>
+              )}
+            </div>
+
+            {result ? (
+              <>
+                <div className={styles.resultBody}>
+                  <TextArea
+                    variant="borderless"
+                    value={resultStats.isTooLong ? resultStats.displayText : result}
+                    readOnly
+                    dir="ltr"
+                    rows={12}
+                    className={styles.resultArea}
+                    aria-label={tCommon("result")}
+                  />
+                </div>
+                <div className={styles.foot}>
+                  <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
+                </div>
+              </>
+            ) : (
+              <div className={styles.stateBody}>
+                <div className={styles.emptyHeader}>
+                  <span className={styles.emptyBadge} aria-hidden>
+                    <MergeCellsOutlined />
+                  </span>
+                  <p className={styles.emptyTitle}>{t("emptyTitle")}</p>
+                  {!hasContent ? (
+                    <p className={styles.emptyHint}>{t("emptyHint")}</p>
+                  ) : (
+                    <p className={styles.emptyHint}>{template ? t("emptyResult") : t("templateEmptyHint")}</p>
+                  )}
+                </div>
+
+                {!hasContent && (
+                  <div className={styles.exampleGrid}>
+                    {examplePreviews.map((ex) => (
+                      <button key={ex.key} type="button" className={styles.exampleCard} onClick={() => applyExample(ex)}>
+                        <div className={styles.exampleHead}>
+                          <span className={styles.exampleLabel}>{t(ex.presetKey)}</span>
+                          <span className={styles.exampleMeta}>{`${ex.colCount} × ${ex.rowCount}`}</span>
+                        </div>
+                        <span className={styles.exampleArrow} aria-hidden>
+                          ↓
+                        </span>
+                        <pre className={styles.exampleOutput}>{ex.preview}</pre>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
       </div>
 
       <Modal title={t("presetSaveAs")} open={presetModalOpen} onOk={handleSavePreset} onCancel={() => setPresetModalOpen(false)} destroyOnHidden>
         <Input placeholder={t("presetNamePlaceholder")} value={presetName} onChange={(e) => setPresetName(e.target.value)} onPressEnter={handleSavePreset} autoFocus />
       </Modal>
-    </>
+    </div>
   );
 };
 

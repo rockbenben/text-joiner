@@ -25,3 +25,32 @@ export const buildPresets = (n: number): BuiltinPreset[] => {
     { key: "presetQuotedCsv", template: cols((i) => `"{${i}}"`, ","), lineSeparator: "\\n", prefix: "", suffix: "" },
   ];
 };
+
+export interface JoinerExample {
+  key: string;
+  presetKey: (typeof PRESET_KEYS)[number];
+  columns: string[];
+}
+
+export const JOINER_EXAMPLES: readonly JoinerExample[] = [
+  {
+    key: "csv",
+    presetKey: "presetCsv",
+    columns: ["Alice\nBob\nCarol", "12\n15\n9"],
+  },
+  {
+    key: "sqlValues",
+    presetKey: "presetSqlValues",
+    columns: ["Alice\nBob", "alice@example.com\nbob@example.com", "admin\neditor"],
+  },
+  {
+    key: "jsonArray",
+    presetKey: "presetJsonArray",
+    columns: ["home\nabout\ndocs", "/\n/about\n/docs"],
+  },
+  {
+    key: "markdownLink",
+    presetKey: "presetMarkdownLink",
+    columns: ["GitHub\nDocs\nBlog", "https://github.com\nhttps://docs.example.com\nhttps://blog.example.com"],
+  },
+];

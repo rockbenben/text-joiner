@@ -12,16 +12,30 @@
     "fileReadFailed": "تعذّرت قراءة الملف",
     "unrecognizedLangCodes": "رموز لغات غير معروفة: {codes}",
     "ignoredLangCodes": "تم تجاهل رموز اللغات غير المعروفة: {codes}",
+    "ignoredSourceLangCodes": "تم تجاهل رموز اللغات الهدف المطابقة للغة المصدر: {codes}",
     "partialExportFailed": "تعذّر تصدير بعض اللغات: {items}",
     "userGuide": "دليل المستخدم",
-    "apiKeyPrivacy": "يُحفظ في هذا المتصفح فقط ولا تتم مزامنته مع أي خادم.",
+    "apiKeyPrivacy": "يُحفظ في هذا المتصفح ويُرسل إلى الخدمة المحددة. عند استخدام وسيط، يستلم الوسيط المفتاح ونص الترجمة.",
     "dragAndDropText": "انقر أو اسحب ملفًا هنا للرفع",
+    "dropFilesHere": "أفلت الملفات هنا",
+    "uploadFile": "رفع ملف",
     "supportedFormats": "التنسيقات المدعومة:",
+    "unsupportedFileFormat": "تنسيق ملف غير مدعوم: {files} (التنسيقات المدعومة: {formats})",
     "configuration": "التكوين",
     "operation": "العملية",
     "optional": "اختياري",
     "pleaseWait": "يرجى الانتظار...",
-    "pasteUploadContent": "أو اكتب/الصق النص هنا",
+    "batchProcessing": "جارٍ معالجة {current}/{total}: {fileName}",
+    "batchResult": "اكتملت المعالجة الدفعية، وتم إخراج {exported} من {total} ملفًا.",
+    "browserDownloadRequested": "أُرسل إلى المتصفح للتنزيل: {fileName}",
+    "emptyResult": "اكتملت المعالجة، والنتيجة فارغة.",
+    "loadExample": "تحميل مثال",
+    "fileEncoding": "ترميز الملف",
+    "resetDefaults": "استعادة الافتراضيات",
+    "selectPreset": "اختيار إعداد مسبق",
+    "lineCount": "{count} أسطر",
+    "apiKey": "مفتاح API",
+    "pasteUploadContent": "اكتب النص أو الصقه، أو اسحب الملفات وأفلتها هنا",
     "example": "مثال",
     "sourceLanguage": "لغة المصدر",
     "targetLanguage": "لغة الهدف",
@@ -77,7 +91,7 @@
     "sameLanguageTarget": "لغات المصدر والهدف متطابقة؛ تم تعديل الهدف تلقائيًا إلى",
     "sameLanguageSource": "لغات المصدر والهدف متطابقة؛ تم تعديل المصدر تلقائيًا إلى",
     "enterApiKey": "أدخل مفتاح API أو انتقل إلى API المجاني.",
-    "enterApiUrl": "يرجى تكوين عنوان URL لواجهة API في «المزيد من إعدادات المزوّد».",
+    "enterApiUrl": "يرجى تكوين عنوان URL لواجهة API في «إعدادات خدمة الترجمة».",
     "serviceUnavailable": "تعذّر الوصول إلى {service} مؤقتًا — تحقّق من الشبكة وعنوان الخدمة، وحاول لاحقًا أو بدّل إلى خدمة ترجمة أخرى.",
     "serviceUnavailableSwitched": "تعذّر الوصول إلى {service} مؤقتًا — تم التبديل تلقائيًا إلى {fallback}. تحقّق منه ثم أعد اختياره من الإعدادات إذا أردت متابعة استخدامه.",
     "noFileUploaded": "يرجى رفع ملف أولاً.",
@@ -85,13 +99,15 @@
     "noSourceText": "يرجى إدخال أو لصق النص.",
     "textExtracted": "تم استخراج النص، ",
     "sourceArea": "منطقة الإدخال",
-    "resultArea": "منطقة النتائج",
     "translationMode": "وضع الترجمة",
     "textProcessed": "اكتملت المعالجة",
     "updateCount": "تم تحديث الإدخالات",
     "startProcess": "بدء",
     "result": "النتيجة",
     "exportSettingTooltip": "تصدير التكوين إلى ملف",
+    "exportSettingsShare": "تصدير إعدادات قابلة للمشاركة",
+    "exportSettingsBackup": "نسخة احتياطية تتضمن بيانات الاعتماد",
+    "exportSettingsBackupWarning": "يتضمن هذا الملف مفاتيح API وإعدادات الاتصال كنص عادي. احفظه في مكان خاص.",
     "importSettingTooltip": "استيراد التكوين من ملف",
     "exportSettingSuccess": "تم تصدير الإعدادات",
     "exportSettingError": "فشل التصدير، حاول مرة أخرى",
@@ -102,6 +118,13 @@
     "removeCharsAfterTranslationTooltip": "إزالة الأحرف المحددة تلقائيًا بعد الترجمة (افصل بمسافات)",
     "search": "بحث",
     "noMatches": "لا توجد أدوات مطابقة",
+    "selectAllSupported": "تحديد كل اللغات المدعومة ({count})",
+    "zipMultiLanguage": "التنزيل كملف ZIP واحد",
+    "zipMultiLanguageTooltip": "في الوضع متعدد اللغات، تُجمع كل ترجمات هذا الملف في ملف ZIP واحد. يمنع المتصفح من حظر سلسلة تنزيلات منفصلة؛ ملف ZIP واحد لكل ملف مصدر.",
+    "zipExported": "تم تصدير ZIP: {fileName} ({count} ملفات)",
+    "zipExportedToFolder": "تم الحفظ في {dir}: {fileName} (ZIP، {count} ملفات)",
+    "zipTooLarge": "الحجم التقديري للناتج حوالي {size} ميغابايت، وهذا يتجاوز حد التجميع {limit} ميغابايت — سيتم تنزيل الملفات بشكل منفصل. قد يحظر متصفحك التنزيلات المتعددة؛ اسمح بها لهذه الصفحة أو حدِّد مجلد تصدير.",
+    "zipExportFailed": "فشل تصدير ZIP، وفشل أيضًا حفظ الملفات بشكل فردي: {error}",
     "clearAll": "مسح الكل",
     "cancel": "إلغاء",
     "apply": "تطبيق",
@@ -115,7 +138,7 @@
     "requestTimeoutSec": "المهلة",
     "requestTimeoutSecTooltip": "أقصى مدة انتظار لكل طلب (بالثواني). يستغرق التفكير في نماذج اللغة الكبيرة وقتًا أطول؛ يُنصح بـ 180 ثانية أو أكثر.",
     "customExportFilename": "نمط اسم ملف التصدير",
-    "customExportFilenameTooltip": "'{'name'}' = اسم الملف الأصلي، '{'lang'}' = اللغة، '{'ext'}' = الامتداد، '{'date'}' = التاريخ، '{'time'}' = الوقت؛ في الوضع متعدد اللغات تتم إضافة '{'lang'}' تلقائيًا لتجنّب تعارض الأسماء",
+    "customExportFilenameTooltip": "'{'name'}' = اسم الملف الأصلي، '{'lang'}' = رمز اللغة، '{'langName'}' = اسم اللغة (تتحول المسافات والأقواس إلى شرطات سفلية)، '{'ext'}' = الامتداد، '{'date'}' = التاريخ، '{'time'}' = الوقت؛ في الوضع متعدد اللغات تتم إضافة '{'lang'}' تلقائيًا لتجنّب تعارض الأسماء. أسماء اللغات ليست رموز ISO، لذا قد لا تتعرّف خوادم الوسائط على اللغة — استخدم '{'lang'}' عند الحاجة.",
     "partialFailureTitle": "تعذّر ترجمة {count} سطراً",
     "partialFailureDesc": "احتفظت هذه الأسطر بالنص الأصلي، فبنية الملف سليمة. تعيد المحاولة إرسالها وحدها، والباقي من ذاكرة التخزين المؤقت.",
     "partialFailureWhy": "شائع في الخدمات المجانية والمستضافة ذاتيًا، وغالبًا لا علاقة له بإعداداتك.",
@@ -135,7 +158,7 @@
     "apiStatusFailed": "فشل الاتصال",
     "apiStatusTimeout": "انتهت مهلة الاتصال",
     "testConnection": "اختبار الاتصال",
-    "moreProviderSettings": "المزيد من إعدادات المزوّد",
+    "translationServiceSettings": "إعدادات خدمة الترجمة",
     "format": "تنسيق",
     "formatTooltip": "تنسيق: إزالة الأسطر الفارغة والمسافات البادئة والتالية",
     "resultToSource": "النتيجة ➔ المصدر",
@@ -178,14 +201,12 @@
     "errorHint429": "تم تجاوز حد الطلبات، يرجى المحاولة لاحقًا",
     "errorHint456": "نفدت حصة الترجمة لهذه الفترة",
     "errorHint5xx": "خطأ في الخادم، يرجى المحاولة لاحقًا",
-    "errorHintRelay": "خطأ في الشبكة (قد يكون بسبب قيود CORS) — فعِّل «ترحيل API» في «المزيد من إعدادات المزوّد»",
-    "errorHintRelay403": "أعادت واجهة API الخطأ 403 (محظور) — فعِّل «ترحيل API» في «المزيد من إعدادات المزوّد»",
+    "errorHintRelay": "خطأ في الشبكة (قد يكون بسبب قيود CORS) — فعِّل «ترحيل API» في «إعدادات خدمة الترجمة»",
+    "errorHintRelay403": "أعادت واجهة API الخطأ 403 (محظور) — فعِّل «ترحيل API» في «إعدادات خدمة الترجمة»",
     "errorHintCors": "تعذَّر الاتصال بهذا العنوان — تحقَّق من العنوان ومن أن الخدمة تسمح بالطلبات من أصل مختلف (CORS). البوابات المستضافة ذاتيًا والنماذج المحلية يجب أن تفعّل ذلك بنفسها، أو استخدم ترحيل API الخاص بك",
     "errorHintGeminiKey": "تعذّر الوصول إلى Gemini: تحقق من الشبكة أولًا (بعض الشبكات لا تصل مباشرة إلى خدمات Google). إذا كانت الشبكة سليمة، فمنذ 19 يونيو 2026 ترفض Google مفاتيح API غير المقيّدة — أعد إنشاء مفتاحك في AI Studio (مقيّد افتراضيًا) أو أضف قيد Gemini API للمفتاح القديم في وحدة تحكم Google Cloud",
     "rateLimitCooldown": "تم تجاوز حد الطلبات — إيقاف مؤقت قصير ثم إعادة المحاولة تلقائيًا",
     "faqHeading": "الأسئلة الشائعة",
-    "homeIndexEyebrow": "الفهرس",
-    "homeCategoryEyebrow": "التصنيفات: {n}",
     "openNavigation": "فتح التنقل",
     "goHome": "الانتقال إلى الصفحة الرئيسية",
     "primaryNav": "التنقل الرئيسي",
@@ -197,10 +218,27 @@
     "selectLanguage": "اختر لغة",
     "noMatchFound": "لا نتائج",
     "backToTop": "العودة إلى الأعلى",
-    "exportOptions": "خيارات التصدير"
+    "exportOptions": "خيارات التصدير",
+    "searchToolsPlaceholder": "ابحث عن أداة أو تنسيق (SRT، Markdown، JSON)...",
+    "quickJump": "انتقال سريع",
+    "recentTools": "المستخدمة مؤخراً",
+    "pinnedTools": "المثبّتة",
+    "pinTool": "تثبيت الأداة",
+    "unpinTool": "إلغاء التثبيت",
+    "featuredTranslation": "الترجمة بالذكاء الاصطناعي",
+    "trustOpenSource": "مجاني ومفتوح المصدر",
+    "trustLocalFirst": "معالجة محلية في المتصفح",
+    "trustMultiEngine": "أكثر من 30 محرك ذكاء اصطناعي",
+    "footerTagline": "مجاني ومفتوح المصدر · تتم المعالجة محلياً في متصفحك",
+    "commandPaletteHint": "↑↓ تنقّل · Enter فتح · Esc إغلاق",
+    "progressProbing": "جارٍ فحص الاتصال…",
+    "progressRateLimited": "تم تجاوز الحد، جارٍ التوقف المؤقت…",
+    "resumeTranslation": "استئناف الترجمة",
+    "retranslate": "إعادة الترجمة",
+    "batchFilesExported": "تم تصدير {count} ملفات"
   },
   "TextJoiner": {
-    "clientDescription": "دمج نصوص متعددة الأعمدة سطرًا بسطر باستخدام قالب: أدخل عمودين أو أكثر (A، B، ...)، واستخدم عناصر نائبة لتحديد تنسيق كل سطر ناتج، مع إمكانية ضبط فاصل الأسطر وبادئة/لاحقة عامة، لتوليد نصوص بصيغة CSV أو SQL أو JSON وغيرها بنقرة واحدة. تتم كل المعالجة محليًا في متصفحك.",
+    "clientDescription": "ادمج أعمدة النص صفًا بصف باستخدام قالب لإنشاء نصوص بتنسيقات CSV أو SQL أو JSON دفعة واحدة.",
     "columnsTitle": "أعمدة الإدخال",
     "columnPlaceholder": "العمود {num}، عنصر واحد في كل سطر",
     "pasteHint": "انسخ عدة أعمدة من Excel أو جدول بيانات، ثم الصقها في أي مربع عمود ليتم تقسيمها تلقائيًا حسب علامة الجدولة",
@@ -209,10 +247,8 @@
     "autoSplitPaste": "تقسيم الجدول الملصق تلقائيًا",
     "insertPlaceholder": "إدراج العنصر النائب {num}",
     "columnCount": "عدد الأعمدة",
-    "lineCount": "{count} سطر",
-    "loadExample": "تحميل مثال",
     "emptyTitle": "ستظهر نتيجة الدمج هنا",
-    "emptyHint": "املأ عدة أعمدة على اليسار، أو جرّب تحميل مثال",
+    "emptyHint": "املأ الأعمدة أعلاه، أو اختر مثالاً أدناه",
     "templateEmptyHint": "أضف قالب السطر لإنشاء النتيجة",
     "emptyResult": "لا يوجد ناتج بالإعدادات الحالية، تحقق مما إذا تم تخطي جميع الصفوف",
     "sectionAssembly": "التجميع",
@@ -238,7 +274,6 @@
     "prefix": "البادئة العامة",
     "suffix": "اللاحقة العامة",
     "myTemplates": "قوالبي",
-    "presetSelectPlaceholder": "اختر قالبًا محفوظًا",
     "presetSaveAs": "حفظ كقالب",
     "presetUpdate": "تحديث القالب الحالي",
     "presetDelete": "حذف القالب",
@@ -251,7 +286,12 @@
     "importConfig": "استيراد الإعدادات",
     "exportConfig": "تصدير الإعدادات",
     "importSuccess": "تم استيراد الإعدادات",
-    "importFailed": "فشل الاستيراد: {error}"
+    "importFailed": "فشل الاستيراد: {error}",
+    "addColumn": "إضافة عمود",
+    "removeColumn": "إزالة عمود",
+    "clearColumn": "مسح العمود {num}",
+    "itemCount": "{count} عنصر",
+    "rowsMismatch": "عدد الأسطر مختلف"
   },
   "tools": {
     "subtitleTranslator": {
@@ -260,7 +300,7 @@
     },
     "jsonTranslate": {
       "title": "مترجم JSON i18n",
-      "description": "ترجمة ملفات لغات i18n مجمعة، مع مطابقة JSONPath وتعيين المفاتيح"
+      "description": "ترجمة ملفات لغات i18n مجمعة، مع مطابقة JSONPath وتعيين الحقول"
     },
     "mdTranslator": {
       "title": "مترجم Markdown",
@@ -280,7 +320,7 @@
     },
     "dataBatch": {
       "title": "أداة المعالجة الجماعية للبيانات",
-      "description": "معالجة دفعية لبيانات Excel — إزالة التكرار، استخراج الأعمدة، الدمج، قواعد متسلسلة"
+      "description": "ألصق بيانات الجدول لإزالة التكرار استنادًا إلى أول عمودين واستخراج العمود الثالث. عندما تكون قيمة العمود الثاني Approved، يُستخدم العمود الثالث أيضًا لتحديد التكرار."
     },
     "textJoiner": {
       "title": "دامج النصوص",
@@ -335,7 +375,7 @@
       "description": "تعيين وترحيل القيم باستخدام JSONPath"
     },
     "jsonValueSwapper": {
-      "title": "مبادلة قيم JSON",
+      "title": "مبادلة قيم حقول JSON",
       "description": "تبديل قيم حقلين بنقرة واحدة"
     },
     "jsonNodeInserter": {
@@ -364,7 +404,7 @@
     },
     "braceExpander": {
       "title": "توسيع الأقواس",
-      "description": "وسّع قالباً واحداً إلى قائمة كاملة، بصيغة bash"
+      "description": "وسّع قالباً واحداً إلى قائمة كاملة، متوافق مع توسيع أقواس Bash"
     }
   },
   "navigation": {
@@ -386,7 +426,7 @@
     "title": "ToolsByAI - أدوات الترجمة والبيانات بالذكاء الاصطناعي",
     "description": "ToolsByAI: 20 أداة مفتوحة المصدر مجانية لترجمة ملفات الترجمة والـ Markdown والـ JSON i18n، ومعالجة نصوص ودفعات JSON. 30+ محرك ذكاء اصطناعي.",
     "homeTitle": "مجموعة ToolsByAI",
-    "homeDescription": "20 أداة للترجمة ومعالجة النصوص و JSON وتحويل البيانات. تعزّز كفاءة المطورين والمبدعين بأدوات مجانية ومفتوحة المصدر تعمل محلياً في المتصفح.",
+    "homeDescription": "عالج النصوص والملفات على دفعات ووفّر الوقت الذي تقضيه في تعديل كل سطر وتكرار النسخ واللصق.",
     "ogTitle": "ToolsByAI - أدوات الترجمة والبيانات بالذكاء الاصطناعي",
     "ogDescription": "ToolsByAI: 20 أداة مفتوحة المصدر مجانية لترجمة ملفات الترجمة والـ Markdown والـ JSON i18n، ومعالجة نصوص ودفعات JSON. 30+ محرك ذكاء اصطناعي."
   },
@@ -415,7 +455,6 @@
   },
   "NotFound": {
     "title": "الصفحة غير موجودة",
-    "description": "الصفحة التي زرتها غير موجودة أو تم نقلها.",
-    "goHome": "العودة للرئيسية"
+    "description": "الصفحة التي زرتها غير موجودة أو تم نقلها."
   }
 }
