@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "รูปแบบไฟล์ส่งออก",
     "exportFolder": "โฟลเดอร์สำหรับส่งออก",
     "exportFolderDefault": "ไฟล์ที่ส่งออกจะไปอยู่ในโฟลเดอร์ดาวน์โหลดเริ่มต้น",
     "exportFolderBlocked": "เบราว์เซอร์ไม่ยอมรับเดสก์ท็อป เอกสาร ดาวน์โหลด และโฟลเดอร์ผู้ใช้โดยตรง ให้เลือกโฟลเดอร์ย่อยหรือโฟลเดอร์อื่น",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ เลือก · Enter เปิด · Esc ปิด"
   },
   "TextJoiner": {
+    "pastedHeader": "ใช้แถวแรกที่วางเป็นหัวตาราง CSV/TSV",
+    "multilineCells": "การขึ้นบรรทัดใหม่ในเซลล์แสดงเป็น \\n และคงอยู่ในผลลัพธ์",
+    "exportFormatAuto": "อัตโนมัติ (.{ext})",
+    "includeHeader": "เพิ่มแถวหัวตาราง",
+    "headerColumn": "หัวคอลัมน์ {num}",
     "clientDescription": "รวมคอลัมน์ข้อความทีละแถวตามเทมเพลต เพื่อสร้างข้อความ CSV, SQL หรือ JSON แบบกลุ่ม",
     "columnsTitle": "คอลัมน์ที่ป้อน",
     "columnPlaceholder": "คอลัมน์ที่ {num} หนึ่งรายการต่อบรรทัด",

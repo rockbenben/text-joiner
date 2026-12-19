@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Formato di esportazione",
     "exportFolder": "Cartella di esportazione",
     "exportFolderDefault": "Le esportazioni finiscono nella cartella dei download predefinita.",
     "exportFolderBlocked": "Il browser non accetta Desktop, Documenti, Download e la cartella utente stessa: scegli una sottocartella o un'altra cartella.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Naviga · Enter Apri · Esc Chiudi"
   },
   "TextJoiner": {
+    "pastedHeader": "Usa la prima riga incollata come intestazione CSV/TSV",
+    "multilineCells": "Le interruzioni di riga nelle celle appaiono come \\n e rimangono nel risultato.",
+    "exportFormatAuto": "Automatico (.{ext})",
+    "includeHeader": "Aggiungi una riga di intestazione",
+    "headerColumn": "Intestazione della colonna {num}",
     "clientDescription": "Unisci più colonne di testo riga per riga con un modello per generare testo CSV, SQL o JSON in serie.",
     "columnsTitle": "Colonne di input",
     "columnPlaceholder": "Colonna {num}, un elemento per riga",

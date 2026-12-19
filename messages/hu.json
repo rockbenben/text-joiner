@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Exportfájl formátuma",
     "exportFolder": "Exportálási mappa",
     "exportFolderDefault": "Az exportálások az alapértelmezett letöltési mappába kerülnek.",
     "exportFolderBlocked": "A böngésző nem fogadja el magát az Asztalt, a Dokumentumokat, a Letöltéseket vagy a felhasználói mappát — válassz egy almappát vagy bármilyen más mappát.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Léptetés · Enter Megnyitás · Esc Bezárás"
   },
   "TextJoiner": {
+    "pastedHeader": "Az első beillesztett sor legyen a CSV/TSV fejléce",
+    "multilineCells": "A cellán belüli sortörés \\n alakban látszik, és megmarad az eredményben.",
+    "exportFormatAuto": "Automatikus (.{ext})",
+    "includeHeader": "Fejlécsor hozzáadása",
+    "headerColumn": "A(z) {num}. oszlop fejléce",
     "clientDescription": "Fűzd össze a szövegoszlopokat soronként egy sablonnal, és hozz létre egyszerre több sorból álló CSV-, SQL- vagy JSON-szöveget.",
     "columnsTitle": "Oszlopok bevitele",
     "columnPlaceholder": "{num}. oszlop, soronként egy adat",

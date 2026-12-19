@@ -1,6 +1,6 @@
 "use client";
 import React, { useMemo, useState, useRef, useEffect } from "react";
-import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Switch, Tooltip, type GetRef } from "antd";
+import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Select, Switch, Tooltip, type GetRef } from "antd";
 import {
   ClearOutlined,
   CloseOutlined,
@@ -22,11 +22,13 @@ import { usePresetCollection } from "@/app/hooks/usePresetCollection";
 import { useFileExport } from "@/app/hooks/useFileExport";
 import { parseEscapeChars } from "@/app/utils";
 import styles from "./textJoiner.module.css";
-import { joinColumns, joinColumnsWithMeta, toLines, type JoinOptions } from "./joinColumns";
+import { joinCellsWithMeta, joinColumns, toLines, type JoinOptions } from "./joinColumns";
 import { serializeJoinerConfig, parseJoinerConfig, MAX_COLUMNS, type JoinerPreset, type JoinerSettings } from "./joinerConfig";
 import { buildPresets, JOINER_EXAMPLES, type BuiltinPreset, type JoinerExample } from "./joinerPresetsDefs";
 import { extendTemplate } from "./extendTemplate";
 import { parseTable } from "./parseTable";
+import { joinerColumnCells, makeJoinerColumnDraft, type JoinerColumnDraft } from "./joinerColumnDraft";
+import { JOINER_EXPORT_FORMATS, joinerHeaderLine, joinerPresetFormat, joinerValueEncoder, matchJoinerPreset, type JoinerExportFormat } from "./joinerExport";
 
 const { TextArea } = Input;
 
@@ -40,10 +42,13 @@ const TextJoiner = () => {
   const exportFile = useFileExport();
   const [presetModalOpen, setPresetModalOpen] = useState(false);
   const [presetName, setPresetName] = useState("");
+  const [exportChoice, setExportChoice] = useState<"auto" | JoinerExportFormat>("auto");
+  const [includeHeader, setIncludeHeader] = useState(false);
+  const [headerNames, setHeaderNames] = useState<string[]>([]);
 
   const [columnCount, setColumnCount] = useLocalStorage("text-joiner-columnCount", 2);
   // 列内容不持久化（可能是大文本），刷新即清
-  const [columnValues, setColumnValues] = useState<string[]>([]);
+  const [columnValues, setColumnValues] = useState<JoinerColumnDraft[]>([]);
   const [template, setTemplate] = useLocalStorage("text-joiner-template", "{1},{2}");
   const [alignMode, setAlignMode] = useLocalStorage<"pad" | "truncate">("text-joiner-alignMode", "pad");
   const [skipEmptyRows, setSkipEmptyRows] = useLocalStorage("text-joiner-skipEmptyRows", true);
@@ -52,8 +57,11 @@ const TextJoiner = () => {
   const [suffix, setSuffix] = useLocalStorage("text-joiner-suffix", "");
   // 当前"活"的内置预设 key（空=无）。驱动 chip 高亮 + 改列数时模板联动重生。
   const [activeBuiltinKey, setActiveBuiltinKey] = useLocalStorage("text-joiner-activeBuiltinKey", "");
+  // For identical one-column CSV/TSV shapes, retain the last explicit preset choice.
+  const [preferredBuiltin, setPreferredBuiltin] = useLocalStorage("text-joiner-preferredBuiltin", "");
   // Excel/表格粘贴自动拆列。默认开（常见诉求）；关掉则含 Tab 文本整块进单框（逃生舱）。
   const [autoSplitPaste, setAutoSplitPaste] = useLocalStorage("text-joiner-autoSplitPaste", true);
+  const [firstRowHeader, setFirstRowHeader] = useLocalStorage("text-joiner-firstRowHeader", false);
 
   // 点 {N} 芯片把占位符插到模板光标处：需拿到 textarea DOM 读/写选区
   const templateRef = useRef<GetRef<typeof TextArea>>(null);
@@ -61,8 +69,18 @@ const TextJoiner = () => {
 
   // 渲染始终以 cols 为准：columnCount 越界钳到 1..MAX，缺位的内容取空串
   const colCount = Math.min(Math.max(columnCount, 1), MAX_COLUMNS);
-  const cols = useMemo(() => Array.from({ length: colCount }, (_, i) => columnValues[i] ?? ""), [colCount, columnValues]);
+  const cols = useMemo(() => Array.from({ length: colCount }, (_, i) => columnValues[i]?.text ?? ""), [colCount, columnValues]);
+  const cellColumns = useMemo(() => Array.from({ length: colCount }, (_, i) => joinerColumnCells(columnValues[i])), [colCount, columnValues]);
+  const hasEscapedColumn = columnValues.slice(0, colCount).some((column) => column?.escaped);
   const presets = useMemo(() => buildPresets(cols.length), [cols.length]);
+  const matchedPreset = useMemo(
+    () => matchJoinerPreset(presets, activeBuiltinKey || preferredBuiltin, { template, lineSeparator, prefix, suffix }),
+    [presets, activeBuiltinKey, preferredBuiltin, template, lineSeparator, prefix, suffix],
+  );
+  const autoFormat = joinerPresetFormat(matchedPreset);
+  const exportFormat = exportChoice === "auto" ? autoFormat : exportChoice;
+  const canAddHeader = autoFormat === "csv" || autoFormat === "tsv";
+  const headerLine = includeHeader ? joinerHeaderLine(matchedPreset, cols.map((_, i) => headerNames[i] ?? "")) : undefined;
 
   const usedPlaceholders = useMemo(() => {
     const set = new Set<number>();
@@ -77,18 +95,22 @@ const TextJoiner = () => {
 
   // 已解转义的最终选项（UI 层负责 parseEscapeChars，纯函数收到字面值）
   const options: JoinOptions = useMemo(
-    () => ({ template, alignMode, skipEmptyRows, lineSeparator: parseEscapeChars(lineSeparator), prefix: parseEscapeChars(prefix), suffix: parseEscapeChars(suffix) }),
-    [template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix],
+    () => ({
+      template, alignMode, skipEmptyRows, lineSeparator: parseEscapeChars(lineSeparator),
+      prefix: parseEscapeChars(prefix), suffix: parseEscapeChars(suffix),
+      encodeValue: joinerValueEncoder(matchedPreset), headerLine,
+    }),
+    [template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix, matchedPreset, headerLine],
   );
 
-  const lineCounts = useMemo(() => cols.map((c) => toLines(c).length), [cols]);
-  const hasContent = cols.some((c) => c.trim());
+  const lineCounts = useMemo(() => cellColumns.map((cells) => cells.length), [cellColumns]);
+  const hasContent = cellColumns.some((cells) => cells.some((cell) => cell.trim()));
   const hasRowMismatch = hasContent && cols.length > 1 && new Set(lineCounts).size > 1;
 
   // 实时结果：有内容且模板非空才计算；空结果的三种成因由输出区分别提示
   const joined = useMemo(
-    () => (hasContent && template ? joinColumnsWithMeta(cols, options) : { text: "", rowCount: 0 }),
-    [hasContent, template, cols, options],
+    () => (hasContent && template ? joinCellsWithMeta(cellColumns, options) : { text: "", rowCount: 0 }),
+    [hasContent, template, cellColumns, options],
   );
   const result = joined.text;
   const resultStats = useTextStats(result);
@@ -105,6 +127,8 @@ const TextJoiner = () => {
     setLineSeparator(p.lineSeparator);
     setPrefix(p.prefix);
     setSuffix(p.suffix);
+    setActiveBuiltinKey("");
+    setPreferredBuiltin("");
     joinerStore.setActiveId(id);
   };
   const updateJoinerPreset = () => {
@@ -128,6 +152,7 @@ const TextJoiner = () => {
         joinerStore.setItems(cfg.presets);
         joinerStore.setActiveId(""); // 旧 active 可能指向已不存在的模板
         setActiveBuiltinKey(""); // 导入应用自己的模板，脱离活内置预设
+        setPreferredBuiltin("");
         const s = cfg.settings;
         setTemplate(s.template);
         setAlignMode(s.alignMode);
@@ -157,7 +182,7 @@ const TextJoiner = () => {
   const setColumnValue = (index: number, value: string) =>
     setColumnValues((prev) => {
       const next = [...prev];
-      next[index] = value;
+      next[index] = { text: value, escaped: value !== "" && prev[index]?.escaped };
       return next;
     });
 
@@ -194,14 +219,20 @@ const TextJoiner = () => {
     if (!autoSplitPaste) return;
     const text = e.clipboardData.getData("text");
     if (!text.includes("\t")) return;
-    e.preventDefault();
     const grid = parseTable(text);
-    const srcWidth = Math.max(...grid.map((r) => r.length));
+    const srcWidth = grid.reduce((max, row) => Math.max(max, row.length), 0);
+    if (srcWidth < 2) return; // Tab inside a quoted cell is not a column separator.
+    e.preventDefault();
     const width = Math.min(srcWidth, MAX_COLUMNS);
-    setColumnValues(Array.from({ length: width }, (_, j) => grid.map((r) => r[j] ?? "").join("\n")));
+    // Only consume a header when the user opts in, never infer it from text.
+    const rows = firstRowHeader ? grid.slice(1) : grid;
+    const headings = firstRowHeader ? grid[0].slice(0, width) : [];
+    setHeaderNames(headings);
+    setIncludeHeader(firstRowHeader);
+    setColumnValues(Array.from({ length: width }, (_, j) => makeJoinerColumnDraft(rows.map((r) => r[j] ?? ""))));
     changeColumnCount(width); // 复用列数联动：内置预设重生 / 手打模板按形状扩截
     if (srcWidth > MAX_COLUMNS) message.warning(t("pasteClamped", { count: srcWidth, max: MAX_COLUMNS }));
-    else message.success(t("pasteSuccess", { rows: grid.length, cols: width }));
+    else message.success(t("pasteSuccess", { rows: rows.length, cols: width }));
   };
 
   const applyBuiltin = (p: BuiltinPreset) => {
@@ -209,6 +240,7 @@ const TextJoiner = () => {
     setLineSeparator(p.lineSeparator);
     setPrefix(p.prefix);
     setSuffix(p.suffix);
+    setPreferredBuiltin(p.key);
     setActiveBuiltinKey(p.key); // 该内置预设变"活"（高亮 + 后续随列数联动）
     joinerStore.setActiveId(""); // 内置与自定义互斥，避免「更新」误覆盖自定义
   };
@@ -273,7 +305,9 @@ const TextJoiner = () => {
     const nextCols = ex.columns.length;
     const preset = buildPresets(nextCols).find((p) => p.key === ex.presetKey);
     setColumnCount(nextCols);
-    setColumnValues(ex.columns);
+    setColumnValues(ex.columns.map((text) => ({ text })));
+    setHeaderNames([]);
+    setIncludeHeader(false);
     if (preset) applyBuiltin(preset);
   };
 
@@ -333,8 +367,12 @@ const TextJoiner = () => {
                 danger
                 size="small"
                 icon={<ClearOutlined aria-hidden />}
-                disabled={!hasContent}
-                onClick={() => setColumnValues([])}
+                disabled={!hasContent && !headerNames.some(Boolean)}
+                onClick={() => {
+                  setColumnValues([]);
+                  setHeaderNames([]);
+                  setIncludeHeader(false);
+                }}
                 aria-label={tCommon("clearAll")}
               >
                 {tCommon("clearAll")}
@@ -383,6 +421,7 @@ const TextJoiner = () => {
                         value={val}
                         onChange={(e) => setColumnValue(i, e.target.value)}
                         onPaste={handleColumnPaste}
+                        aria-describedby={columnValues[i]?.escaped ? "tj-multiline-note" : undefined}
                         dir="auto"
                         placeholder={t("columnPlaceholder", { num: colNum })}
                         aria-label={`{${colNum}}`}
@@ -399,6 +438,15 @@ const TextJoiner = () => {
               <Switch size="small" checked={autoSplitPaste} onChange={setAutoSplitPaste} aria-label={t("autoSplitPaste")} />
               <span>{t("pasteHint")}</span>
             </label>
+            {autoSplitPaste && (
+              <label className={styles.pasteToggle}>
+                <Switch size="small" checked={firstRowHeader} onChange={setFirstRowHeader} aria-label={t("pastedHeader")} />
+                <span>{t("pastedHeader")}</span>
+              </label>
+            )}
+            {hasEscapedColumn && (
+              <span id="tj-multiline-note" className={styles.pasteNote}>{t("multilineCells")}</span>
+            )}
           </div>
         </section>
 
@@ -502,6 +550,33 @@ const TextJoiner = () => {
                   <span className={styles.assemblyFormula}>{t("assemblyHint")}</span>
                 </div>
 
+                {canAddHeader && (
+                  <div className={styles.headerRowOptions}>
+                    <label className={styles.headerToggle}>
+                      <Switch size="small" checked={includeHeader} onChange={setIncludeHeader} aria-label={t("includeHeader")} />
+                      {t("includeHeader")}
+                    </label>
+                    {includeHeader && (
+                      <div className={styles.headerInputs}>
+                        {cols.map((_, index) => (
+                          <TextArea
+                            key={index}
+                            autoSize={{ minRows: 1, maxRows: 3 }}
+                            size="small"
+                            value={headerNames[index] ?? ""}
+                            aria-label={t("headerColumn", { num: index + 1 })}
+                            placeholder={t("headerColumn", { num: index + 1 })}
+                            onChange={(event) => {
+                              const next = [...headerNames];
+                              next[index] = event.target.value;
+                              setHeaderNames(next);
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div className={styles.assemblyFields}>
                   <div className={styles.compactField}>
                     <Tooltip title={tCommon("supportEscapeChars")}>
@@ -659,7 +734,18 @@ const TextJoiner = () => {
                   <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(result)}>
                     {tCommon("copy")}
                   </Button>
-                  <Button type="primary" size="small" icon={<DownloadOutlined aria-hidden />} onClick={() => void exportFile(result, "joined_text.txt")}>
+                  <Select<"auto" | JoinerExportFormat>
+                    size="small"
+                    className={styles.exportFormat}
+                    aria-label={tCommon("exportFormat")}
+                    value={exportChoice}
+                    onChange={setExportChoice}
+                    options={[
+                      { value: "auto", label: t("exportFormatAuto", { ext: autoFormat }) },
+                      ...(Object.keys(JOINER_EXPORT_FORMATS) as JoinerExportFormat[]).map((value) => ({ value, label: "." + value })),
+                    ]}
+                  />
+                  <Button type="primary" size="small" icon={<DownloadOutlined aria-hidden />} onClick={() => void exportFile(result, "joined_text." + exportFormat, JOINER_EXPORT_FORMATS[exportFormat])}>
                     {tCommon("exportFile")}
                   </Button>
                 </span>

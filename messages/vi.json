@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Định dạng tệp xuất",
     "exportFolder": "Thư mục xuất",
     "exportFolderDefault": "Tệp xuất ra nằm trong thư mục tải xuống mặc định.",
     "exportFolderBlocked": "Trình duyệt không cho chọn chính Desktop, Documents, Downloads và thư mục người dùng — hãy chọn thư mục con hoặc thư mục khác.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Chọn · Enter Mở · Esc Đóng"
   },
   "TextJoiner": {
+    "pastedHeader": "Dùng hàng đầu tiên đã dán làm tiêu đề CSV/TSV",
+    "multilineCells": "Dấu xuống dòng trong ô hiển thị là \\n và được giữ trong kết quả.",
+    "exportFormatAuto": "Tự động (.{ext})",
+    "includeHeader": "Thêm hàng tiêu đề",
+    "headerColumn": "Tiêu đề cột {num}",
     "clientDescription": "Ghép các cột văn bản theo từng hàng bằng mẫu để tạo hàng loạt văn bản CSV, SQL hoặc JSON.",
     "columnsTitle": "Cột nhập liệu",
     "columnPlaceholder": "Cột {num}, mỗi dòng một mục",

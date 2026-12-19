@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "导出文件格式",
     "exportFolder": "导出目录",
     "exportFolderDefault": "导出会保存到默认下载目录。",
     "exportFolderBlocked": "浏览器不允许选「桌面 / 文档 / 下载 / 用户目录」本身，请选子文件夹或任意其他文件夹。",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ 选择 · Enter 打开 · Esc 关闭"
   },
   "TextJoiner": {
+    "pastedHeader": "将粘贴的第一行用作 CSV／TSV 表头",
+    "multilineCells": "单元格内的换行在编辑框中显示为 \\n，结果仍保留实际换行。",
+    "exportFormatAuto": "自动（.{ext}）",
+    "includeHeader": "添加表头行",
+    "headerColumn": "第 {num} 列表头",
     "clientDescription": "按模板逐行拼接多列文本，批量生成 CSV、SQL 或 JSON 文本。",
     "columnsTitle": "列输入",
     "columnPlaceholder": "第 {num} 列，每行一条数据",

@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "エクスポート形式",
     "exportFolder": "エクスポート先フォルダー",
     "exportFolderDefault": "エクスポートは既定のダウンロードフォルダーに保存されます。",
     "exportFolderBlocked": "ブラウザはデスクトップ・ドキュメント・ダウンロード・ユーザーフォルダー自体を選べません。サブフォルダーか別のフォルダーを選んでください。",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ 選択 · Enter 開く · Esc 閉じる"
   },
   "TextJoiner": {
+    "pastedHeader": "貼り付けた最初の行を CSV/TSV のヘッダーにする",
+    "multilineCells": "セル内改行は \\n と表示され、結果でも保持されます。",
+    "exportFormatAuto": "自動 (.{ext})",
+    "includeHeader": "ヘッダー行を追加",
+    "headerColumn": "列 {num} のヘッダー",
     "clientDescription": "テンプレートを使って複数列のテキストを行ごとに結合し、CSV、SQL、JSON のテキストを一括生成します。",
     "columnsTitle": "列の入力",
     "columnPlaceholder": "第{num}列、1行に1項目",

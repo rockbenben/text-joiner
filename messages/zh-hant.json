@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "匯出檔案格式",
     "exportFolder": "匯出目錄",
     "exportFolderDefault": "匯出會儲存到預設下載資料夾。",
     "exportFolderBlocked": "瀏覽器不允許選「桌面 / 文件 / 下載 / 使用者資料夾」本身，請選子資料夾或任意其他資料夾。",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ 選擇 · Enter 開啟 · Esc 關閉"
   },
   "TextJoiner": {
+    "pastedHeader": "將貼上的第一列用作 CSV／TSV 表頭",
+    "multilineCells": "儲存格內的換行在編輯框中顯示為 \\n，結果仍保留原本的換行。",
+    "exportFormatAuto": "自動（.{ext}）",
+    "includeHeader": "加入表頭列",
+    "headerColumn": "第 {num} 欄表頭",
     "clientDescription": "依範本逐列拼接多欄文字，批次產生 CSV、SQL 或 JSON 文字。",
     "columnsTitle": "欄位輸入",
     "columnPlaceholder": "第 {num} 欄，每行一筆資料",

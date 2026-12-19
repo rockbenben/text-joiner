@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "تنسيق ملف التصدير",
     "exportFolder": "مجلد التصدير",
     "exportFolderDefault": "تُحفظ الملفات المصدَّرة في مجلد التنزيلات الافتراضي.",
     "exportFolderBlocked": "لا يقبل المتصفح «سطح المكتب» و«المستندات» و«التنزيلات» ومجلد المستخدم نفسها — اختر مجلدًا فرعيًا أو أي مجلد آخر.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ تنقّل · Enter فتح · Esc إغلاق"
   },
   "TextJoiner": {
+    "pastedHeader": "استخدام الصف الأول الملصق كعناوين CSV/TSV",
+    "multilineCells": "تظهر فواصل الأسطر داخل الخلية بصيغة \\n، وتُحفظ في النتيجة.",
+    "exportFormatAuto": "تلقائي (.{ext})",
+    "includeHeader": "إضافة صف عناوين",
+    "headerColumn": "عنوان العمود {num}",
     "clientDescription": "ادمج أعمدة النص صفًا بصف باستخدام قالب لإنشاء نصوص بتنسيقات CSV أو SQL أو JSON دفعة واحدة.",
     "columnsTitle": "أعمدة الإدخال",
     "columnPlaceholder": "العمود {num}، عنصر واحد في كل سطر",

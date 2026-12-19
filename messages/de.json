@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Exportformat",
     "exportFolder": "Exportordner",
     "exportFolderDefault": "Exporte landen im Standard-Downloadordner.",
     "exportFolderBlocked": "Der Browser akzeptiert Desktop, Dokumente, Downloads und den Benutzerordner selbst nicht — wähle einen Unterordner oder einen anderen Ordner.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Wählen · Enter Öffnen · Esc Schließen"
   },
   "TextJoiner": {
+    "pastedHeader": "Erste eingefügte Zeile als CSV-/TSV-Kopfzeile verwenden",
+    "multilineCells": "Zeilenumbrüche in Zellen erscheinen als \\n und bleiben im Ergebnis erhalten.",
+    "exportFormatAuto": "Automatisch (.{ext})",
+    "includeHeader": "Kopfzeile hinzufügen",
+    "headerColumn": "Überschrift für Spalte {num}",
     "clientDescription": "Textspalten mit einer Vorlage zeilenweise zusammenfügen und daraus CSV-, SQL- oder JSON-Text erzeugen.",
     "columnsTitle": "Spalteneingabe",
     "columnPlaceholder": "Spalte {num}, ein Eintrag pro Zeile",

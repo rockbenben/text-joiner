@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "রপ্তানির ফাইল ফরম্যাট",
     "exportFolder": "এক্সপোর্ট ফোল্ডার",
     "exportFolderDefault": "এক্সপোর্ট করা ফাইল ডিফল্ট ডাউনলোড ফোল্ডারে যায়।",
     "exportFolderBlocked": "ব্রাউজার ডেস্কটপ, ডকুমেন্টস, ডাউনলোড ও ইউজার ফোল্ডার সরাসরি নিতে দেয় না — সাবফোল্ডার বা অন্য ফোল্ডার বাছুন।",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ নির্বাচন · Enter খুলুন · Esc বন্ধ"
   },
   "TextJoiner": {
+    "pastedHeader": "পেস্ট করা প্রথম সারি CSV/TSV শিরোনাম হিসেবে ব্যবহার করুন",
+    "multilineCells": "সেলের লাইন বিরতি \\n হিসেবে দেখানো হয় এবং ফলে বজায় থাকে।",
+    "exportFormatAuto": "স্বয়ংক্রিয় (.{ext})",
+    "includeHeader": "শিরোনাম সারি যোগ করুন",
+    "headerColumn": "কলাম {num}-এর শিরোনাম",
     "clientDescription": "টেমপ্লেট ব্যবহার করে সারি ধরে একাধিক টেক্সট কলাম জুড়ে একসঙ্গে CSV, SQL বা JSON টেক্সট তৈরি করুন।",
     "columnsTitle": "কলাম ইনপুট",
     "columnPlaceholder": "কলাম {num}, প্রতি লাইনে একটি আইটেম",

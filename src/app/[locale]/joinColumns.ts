@@ -5,6 +5,8 @@ export interface JoinOptions {
   lineSeparator: string; // 行间连接符（已解转义的最终字面值）
   prefix: string; // 整体前缀
   suffix: string; // 整体后缀
+  encodeValue?: (value: string) => string; // 可选，仅编码匹配到的内置格式
+  headerLine?: string; // 可选表头，不计入数据行
 }
 
 // 每列按行切分，并剔除末尾单个空尾行（textarea 粘贴常见残留；中间空行是数据，
@@ -22,9 +24,8 @@ export interface JoinResult {
   rowCount: number;
 }
 
-export const joinColumnsWithMeta = (columnTexts: string[], options: JoinOptions): JoinResult => {
-  const { template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix } = options;
-  const columns = columnTexts.map(toLines);
+export const joinCellsWithMeta = (columns: string[][], options: JoinOptions): JoinResult => {
+  const { template, alignMode, skipEmptyRows, lineSeparator, prefix, suffix, encodeValue, headerLine } = options;
   const counts = columns.map((c) => c.length);
   const rowCount = columns.length === 0 ? 0 : alignMode === "truncate" ? Math.min(...counts) : Math.max(...counts);
 
@@ -37,14 +38,19 @@ export const joinColumnsWithMeta = (columnTexts: string[], options: JoinOptions)
     rendered.push(
       template.replace(/\{(\d+)\}/g, (match, d: string) => {
         const idx = Number(d);
-        return idx >= 1 && idx <= columns.length ? values[idx - 1] : match;
+        if (idx < 1 || idx > columns.length) return match;
+        const value = values[idx - 1];
+        return encodeValue ? encodeValue(value) : value;
       }),
     );
   }
   return {
-    text: prefix + rendered.join(lineSeparator) + suffix,
+    text: prefix + (headerLine && rendered.length ? headerLine + lineSeparator : "") + rendered.join(lineSeparator) + suffix,
     rowCount: rendered.length,
   };
 };
+
+export const joinColumnsWithMeta = (columnTexts: string[], options: JoinOptions): JoinResult =>
+  joinCellsWithMeta(columnTexts.map(toLines), options);
 
 export const joinColumns = (columnTexts: string[], options: JoinOptions): string => joinColumnsWithMeta(columnTexts, options).text;

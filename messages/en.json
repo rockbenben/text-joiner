@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Export file format",
     "exportFolder": "Export folder",
     "exportFolderDefault": "Exports go to your default download folder.",
     "exportFolderBlocked": "The browser won't accept the Desktop, Documents, Downloads or user folder itself — pick a subfolder or any other folder.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Navigate · Enter Open · Esc Close"
   },
   "TextJoiner": {
+    "pastedHeader": "Use the first pasted row as CSV/TSV headers",
+    "multilineCells": "Line breaks inside cells appear as \\n in the editor and are preserved in the result.",
+    "exportFormatAuto": "Auto (.{ext})",
+    "includeHeader": "Add a header row",
+    "headerColumn": "Column {num} header",
     "clientDescription": "Join text columns row by row with a template to generate CSV, SQL, or JSON text in bulk.",
     "columnsTitle": "Columns",
     "columnPlaceholder": "Column {num}, one item per line",

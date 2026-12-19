@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Format file ekspor",
     "exportFolder": "Folder ekspor",
     "exportFolderDefault": "Hasil ekspor masuk ke folder unduhan bawaan.",
     "exportFolderBlocked": "Browser tidak menerima Desktop, Documents, Downloads, dan folder pengguna itu sendiri — pilih subfolder atau folder lain.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Pilih · Enter Buka · Esc Tutup"
   },
   "TextJoiner": {
+    "pastedHeader": "Gunakan baris pertama yang ditempel sebagai judul CSV/TSV",
+    "multilineCells": "Baris baru di dalam sel ditampilkan sebagai \\n dan dipertahankan dalam hasil.",
+    "exportFormatAuto": "Otomatis (.{ext})",
+    "includeHeader": "Tambahkan baris judul",
+    "headerColumn": "Judul kolom {num}",
     "clientDescription": "Gabungkan beberapa kolom teks baris demi baris dengan templat untuk menghasilkan teks CSV, SQL, atau JSON secara massal.",
     "columnsTitle": "Input Kolom",
     "columnPlaceholder": "Kolom {num}, satu item per baris",

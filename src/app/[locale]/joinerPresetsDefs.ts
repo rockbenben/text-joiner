@@ -1,5 +1,5 @@
 export interface BuiltinPreset {
-  key: string;
+  key: (typeof PRESET_KEYS)[number];
   template: string;
   lineSeparator: string; // 转义形式（\n 为两字符），执行时统一 parseEscapeChars
   prefix: string;

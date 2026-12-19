@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Dışa aktarma dosya biçimi",
     "exportFolder": "Dışa aktarma klasörü",
     "exportFolderDefault": "Dışa aktarılanlar varsayılan indirilenler klasörüne gider.",
     "exportFolderBlocked": "Tarayıcı, Masaüstü, Belgeler, İndirilenler ve kullanıcı klasörünün kendisini kabul etmez — bir alt klasör ya da başka bir klasör seçin.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Gezin · Enter Aç · Esc Kapat"
   },
   "TextJoiner": {
+    "pastedHeader": "Yapıştırılan ilk satırı CSV/TSV başlığı olarak kullan",
+    "multilineCells": "Hücre içindeki satır sonları \\n olarak görünür ve sonuçta korunur.",
+    "exportFormatAuto": "Otomatik (.{ext})",
+    "includeHeader": "Başlık satırı ekle",
+    "headerColumn": "{num}. sütunun başlığı",
     "clientDescription": "CSV, SQL veya JSON metnini toplu olarak oluşturmak için metin sütunlarını bir şablonla satır satır birleştirin.",
     "columnsTitle": "Sütun Girişi",
     "columnPlaceholder": "{num}. sütun, satır başına bir öğe",

@@ -1,5 +1,6 @@
 {
   "common": {
+    "exportFormat": "Formato de exportación",
     "exportFolder": "Carpeta de exportación",
     "exportFolderDefault": "Las exportaciones van a la carpeta de descargas predeterminada.",
     "exportFolderBlocked": "El navegador no acepta el Escritorio, Documentos, Descargas ni la carpeta de usuario en sí: elige una subcarpeta u otra carpeta.",
@@ -102,6 +103,11 @@
     "commandPaletteHint": "↑↓ Navegar · Enter Abrir · Esc Cerrar"
   },
   "TextJoiner": {
+    "pastedHeader": "Usar la primera fila pegada como encabezados CSV/TSV",
+    "multilineCells": "Los saltos de línea dentro de las celdas se muestran como \\n y se conservan en el resultado.",
+    "exportFormatAuto": "Automático (.{ext})",
+    "includeHeader": "Añadir una fila de encabezados",
+    "headerColumn": "Encabezado de la columna {num}",
     "clientDescription": "Combina columnas de texto fila por fila con una plantilla para generar texto CSV, SQL o JSON en lote.",
     "columnsTitle": "Columnas de entrada",
     "columnPlaceholder": "Columna {num}, un elemento por línea",
