@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Usar la primera fila pegada como encabezados CSV/TSV",
     "multilineCells": "Los saltos de línea dentro de las celdas se muestran como \\n y se conservan en el resultado.",
+    "exportExtensionHint": "Solo cambia la extensión del archivo. La plantilla determina el contenido.",
+    "invalidJsonExport": "El resultado no es un JSON válido. Revisa la plantilla o elige el ajuste predefinido «Array JSON».",
     "exportFormatAuto": "Automático (.{ext})",
     "includeHeader": "Añadir una fila de encabezados",
     "headerColumn": "Encabezado de la columna {num}",

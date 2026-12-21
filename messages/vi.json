@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Dùng hàng đầu tiên đã dán làm tiêu đề CSV/TSV",
     "multilineCells": "Dấu xuống dòng trong ô hiển thị là \\n và được giữ trong kết quả.",
+    "exportExtensionHint": "Chỉ phần mở rộng của tệp thay đổi. Mẫu quyết định nội dung.",
+    "invalidJsonExport": "Kết quả không phải là JSON hợp lệ. Hãy kiểm tra mẫu hoặc chọn mẫu có sẵn “Mảng JSON”.",
     "exportFormatAuto": "Tự động (.{ext})",
     "includeHeader": "Thêm hàng tiêu đề",
     "headerColumn": "Tiêu đề cột {num}",

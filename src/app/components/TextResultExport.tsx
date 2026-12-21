@@ -1,0 +1,84 @@
+"use client";
+
+import { useId, useMemo } from "react";
+import { Button, Dropdown, Space } from "antd";
+import { DownOutlined, DownloadOutlined, ExclamationCircleOutlined } from "@ant-design/icons";
+import { useTranslations } from "next-intl";
+import { useFileExport } from "@/app/hooks/useFileExport";
+import styles from "./textResultExport.module.css";
+
+type Props<F extends string> = {
+  content: string;
+  baseName: string;
+  formats: Record<F, string>;
+  format: F;
+  onFormatChange: (format: F) => void;
+  automatic?: { label: string; selected: boolean; onSelect: () => void };
+  invalidJsonMessage: string;
+  hint?: string;
+};
+
+export default function TextResultExport<F extends string>({
+  content, baseName, formats, format, onFormatChange, automatic, invalidJsonMessage, hint,
+}: Props<F>) {
+  const t = useTranslations("common");
+  const exportFile = useFileExport();
+  const id = useId();
+  const fileName = `${baseName}.${format}`;
+  const invalid = useMemo(() => {
+    if (format !== "json" || !content) return false;
+    try {
+      JSON.parse(content);
+      return false;
+    } catch {
+      return true;
+    }
+  }, [content, format]);
+  const notice = invalid ? invalidJsonMessage : hint;
+  const items = (Object.keys(formats) as F[]).map((key) => ({
+    key,
+    label: <bdi dir="ltr">.{key}</bdi>,
+    onClick: () => onFormatChange(key),
+  }));
+
+  return (
+    <>
+      <Space.Compact size="small" className={styles.controls}>
+        <Button
+          type="primary"
+          icon={<DownloadOutlined aria-hidden />}
+          aria-label={t("exportFile")}
+          aria-describedby={notice ? `${id} ${id}-notice` : id}
+          title={fileName}
+          disabled={!content || invalid}
+          onClick={() => void exportFile(content, fileName, formats[format])}>
+          {t("exportFile")} <bdi id={id} dir="ltr">.{format}</bdi>
+        </Button>
+        <Dropdown
+          trigger={["click"]}
+          disabled={!content}
+          autoFocus
+          menu={{
+            selectable: true,
+            selectedKeys: [automatic?.selected ? "auto" : format],
+            items: automatic ? [{ key: "auto", label: automatic.label, onClick: automatic.onSelect }, ...items] : items,
+          }}>
+          <Button
+            type="primary"
+            disabled={!content}
+            aria-label={t("exportFormat")}
+            aria-haspopup="menu"
+            title={t("exportFormat")}
+            icon={<DownOutlined aria-hidden />}
+          />
+        </Dropdown>
+      </Space.Compact>
+      {notice && (
+        <span className={`${styles.notice}${invalid ? ` ${styles.noticeInvalid}` : ""}`} role="status" id={`${id}-notice`}>
+          {invalid && <ExclamationCircleOutlined aria-hidden />}
+          {notice}
+        </span>
+      )}
+    </>
+  );
+}

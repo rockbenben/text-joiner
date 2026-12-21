@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Use the first pasted row as CSV/TSV headers",
     "multilineCells": "Line breaks inside cells appear as \\n in the editor and are preserved in the result.",
+    "exportExtensionHint": "Only the file extension changes. The template determines the content.",
+    "invalidJsonExport": "The result is not valid JSON. Check the template or choose the “JSON array” preset.",
     "exportFormatAuto": "Auto (.{ext})",
     "includeHeader": "Add a header row",
     "headerColumn": "Column {num} header",

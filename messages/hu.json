@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Az első beillesztett sor legyen a CSV/TSV fejléce",
     "multilineCells": "A cellán belüli sortörés \\n alakban látszik, és megmarad az eredményben.",
+    "exportExtensionHint": "Csak a fájlkiterjesztés változik. A tartalmat a sablon határozza meg.",
+    "invalidJsonExport": "Az eredmény nem érvényes JSON. Ellenőrizze a sablont, vagy válassza a „JSON tömb” előbeállítást.",
     "exportFormatAuto": "Automatikus (.{ext})",
     "includeHeader": "Fejlécsor hozzáadása",
     "headerColumn": "A(z) {num}. oszlop fejléce",

@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Yapıştırılan ilk satırı CSV/TSV başlığı olarak kullan",
     "multilineCells": "Hücre içindeki satır sonları \\n olarak görünür ve sonuçta korunur.",
+    "exportExtensionHint": "Yalnızca dosya uzantısı değişir. İçeriği şablon belirler.",
+    "invalidJsonExport": "Sonuç geçerli bir JSON değil. Şablonu kontrol edin veya “JSON Dizisi” ön ayarını seçin.",
     "exportFormatAuto": "Otomatik (.{ext})",
     "includeHeader": "Başlık satırı ekle",
     "headerColumn": "{num}. sütunun başlığı",

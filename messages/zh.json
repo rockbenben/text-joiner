@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "将粘贴的第一行用作 CSV／TSV 表头",
     "multilineCells": "单元格内的换行在编辑框中显示为 \\n，结果仍保留实际换行。",
+    "exportExtensionHint": "只更改文件后缀，内容由模板决定。",
+    "invalidJsonExport": "结果不是有效的 JSON。请检查模板，或选择「JSON 数组」预设。",
     "exportFormatAuto": "自动（.{ext}）",
     "includeHeader": "添加表头行",
     "headerColumn": "第 {num} 列表头",

@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "استخدام الصف الأول الملصق كعناوين CSV/TSV",
     "multilineCells": "تظهر فواصل الأسطر داخل الخلية بصيغة \\n، وتُحفظ في النتيجة.",
+    "exportExtensionHint": "يتغير امتداد الملف فقط. يحدد القالب المحتوى.",
+    "invalidJsonExport": "الناتج ليس بصيغة JSON صالحة. تحقّق من القالب أو اختر الإعداد المسبق «مصفوفة JSON».",
     "exportFormatAuto": "تلقائي (.{ext})",
     "includeHeader": "إضافة صف عناوين",
     "headerColumn": "عنوان العمود {num}",

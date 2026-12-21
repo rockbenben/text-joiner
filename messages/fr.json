@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Utiliser la première ligne collée comme en-têtes CSV/TSV",
     "multilineCells": "Les sauts de ligne dans les cellules s’affichent sous la forme \\n et sont conservés dans le résultat.",
+    "exportExtensionHint": "Seule l’extension du fichier change. Le modèle détermine le contenu.",
+    "invalidJsonExport": "Le résultat n’est pas un JSON valide. Vérifiez le modèle ou choisissez le préréglage « Tableau JSON ».",
     "exportFormatAuto": "Automatique (.{ext})",
     "includeHeader": "Ajouter une ligne d’en-têtes",
     "headerColumn": "En-tête de la colonne {num}",

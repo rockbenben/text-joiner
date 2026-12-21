@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "貼り付けた最初の行を CSV/TSV のヘッダーにする",
     "multilineCells": "セル内改行は \\n と表示され、結果でも保持されます。",
+    "exportExtensionHint": "変更されるのは拡張子だけです。内容はテンプレートで決まります。",
+    "invalidJsonExport": "結果が有効な JSON ではありません。テンプレートを確認するか、プリセット「JSON配列」を選択してください。",
     "exportFormatAuto": "自動 (.{ext})",
     "includeHeader": "ヘッダー行を追加",
     "headerColumn": "列 {num} のヘッダー",

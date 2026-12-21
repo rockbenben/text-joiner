@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Erste eingefügte Zeile als CSV-/TSV-Kopfzeile verwenden",
     "multilineCells": "Zeilenumbrüche in Zellen erscheinen als \\n und bleiben im Ergebnis erhalten.",
+    "exportExtensionHint": "Nur die Dateiendung ändert sich. Die Vorlage bestimmt den Inhalt.",
+    "invalidJsonExport": "Das Ergebnis ist kein gültiges JSON. Prüfen Sie die Vorlage oder wählen Sie die Voreinstellung „JSON-Array“.",
     "exportFormatAuto": "Automatisch (.{ext})",
     "includeHeader": "Kopfzeile hinzufügen",
     "headerColumn": "Überschrift für Spalte {num}",

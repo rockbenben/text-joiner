@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "將貼上的第一列用作 CSV／TSV 表頭",
     "multilineCells": "儲存格內的換行在編輯框中顯示為 \\n，結果仍保留原本的換行。",
+    "exportExtensionHint": "只變更副檔名，內容由範本決定。",
+    "invalidJsonExport": "結果不是有效的 JSON。請檢查範本，或選擇「JSON 陣列」預設。",
     "exportFormatAuto": "自動（.{ext}）",
     "includeHeader": "加入表頭列",
     "headerColumn": "第 {num} 欄表頭",

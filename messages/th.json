@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "ใช้แถวแรกที่วางเป็นหัวตาราง CSV/TSV",
     "multilineCells": "การขึ้นบรรทัดใหม่ในเซลล์แสดงเป็น \\n และคงอยู่ในผลลัพธ์",
+    "exportExtensionHint": "เปลี่ยนเฉพาะนามสกุลไฟล์ เนื้อหาขึ้นอยู่กับเทมเพลต",
+    "invalidJsonExport": "ผลลัพธ์ไม่ใช่ JSON ที่ถูกต้อง ตรวจสอบเทมเพลตหรือเลือกค่าที่ตั้งไว้ล่วงหน้า “อาร์เรย์ JSON”",
     "exportFormatAuto": "อัตโนมัติ (.{ext})",
     "includeHeader": "เพิ่มแถวหัวตาราง",
     "headerColumn": "หัวคอลัมน์ {num}",

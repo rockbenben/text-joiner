@@ -1,0 +1,43 @@
+.controls {
+  flex: none;
+  max-width: 100%;
+}
+
+.controls :global(.ant-btn) {
+  min-height: 30px;
+  height: auto;
+  white-space: normal;
+}
+
+.controls :global(.ant-btn-icon-only) {
+  min-width: 32px;
+  height: auto;
+  align-self: stretch;
+  flex-shrink: 0;
+  border-inline-start: 1px solid var(--border-default);
+}
+
+.controls :global(.ant-btn-icon-only:not(:disabled)) {
+  border-inline-start-color: rgb(255 255 255 / 45%);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-basis: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.notice :global(.anticon) {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.noticeInvalid {
+  color: var(--ant-color-warning-text, #b45309);
+  font-weight: 500;
+}

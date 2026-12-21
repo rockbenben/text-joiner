@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Gunakan baris pertama yang ditempel sebagai judul CSV/TSV",
     "multilineCells": "Baris baru di dalam sel ditampilkan sebagai \\n dan dipertahankan dalam hasil.",
+    "exportExtensionHint": "Hanya ekstensi file yang berubah. Templat menentukan isinya.",
+    "invalidJsonExport": "Hasilnya bukan JSON yang valid. Periksa templat atau pilih preset “Array JSON”.",
     "exportFormatAuto": "Otomatis (.{ext})",
     "includeHeader": "Tambahkan baris judul",
     "headerColumn": "Judul kolom {num}",

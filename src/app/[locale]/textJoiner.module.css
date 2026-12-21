@@ -854,13 +854,8 @@
   flex-wrap: wrap;
 }
 
-.paneResult .tools,
 .headerToggle {
   flex-wrap: wrap;
-}
-
-.exportFormat {
-  min-inline-size: 7.5rem;
 }
 
 .headerRowOptions {

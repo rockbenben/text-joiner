@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Usa la prima riga incollata come intestazione CSV/TSV",
     "multilineCells": "Le interruzioni di riga nelle celle appaiono come \\n e rimangono nel risultato.",
+    "exportExtensionHint": "Cambia solo l’estensione del file. Il modello determina il contenuto.",
+    "invalidJsonExport": "Il risultato non è un JSON valido. Controlla il modello o scegli la preimpostazione «Array JSON».",
     "exportFormatAuto": "Automatico (.{ext})",
     "includeHeader": "Aggiungi una riga di intestazione",
     "headerColumn": "Intestazione della colonna {num}",

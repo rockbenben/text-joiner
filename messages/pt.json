@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "Usar a primeira linha colada como cabeçalho CSV/TSV",
     "multilineCells": "As quebras de linha nas células aparecem como \\n e são preservadas no resultado.",
+    "exportExtensionHint": "Apenas a extensão do arquivo muda. O modelo determina o conteúdo.",
+    "invalidJsonExport": "O resultado não é um JSON válido. Verifique o modelo ou escolha a predefinição “Array JSON”.",
     "exportFormatAuto": "Automático (.{ext})",
     "includeHeader": "Adicionar uma linha de cabeçalho",
     "headerColumn": "Cabeçalho da coluna {num}",

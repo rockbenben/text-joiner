@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "붙여넣은 첫 행을 CSV/TSV 머리글로 사용",
     "multilineCells": "셀 안의 줄바꿈은 \\n으로 표시되며 결과에 유지됩니다.",
+    "exportExtensionHint": "파일 확장자만 바뀝니다. 내용은 템플릿에 따라 결정됩니다.",
+    "invalidJsonExport": "결과가 유효한 JSON이 아닙니다. 템플릿을 확인하거나 ‘JSON 배열’ 프리셋을 선택하세요.",
     "exportFormatAuto": "자동 (.{ext})",
     "includeHeader": "머리글 행 추가",
     "headerColumn": "열 {num} 머리글",

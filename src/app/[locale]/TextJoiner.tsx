@@ -1,11 +1,10 @@
 "use client";
 import React, { useMemo, useState, useRef, useEffect } from "react";
-import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Select, Switch, Tooltip, type GetRef } from "antd";
+import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Switch, Tooltip, type GetRef } from "antd";
 import {
   ClearOutlined,
   CloseOutlined,
   CopyOutlined,
-  DownloadOutlined,
   ExportOutlined,
   ImportOutlined,
   MergeCellsOutlined,
@@ -14,6 +13,7 @@ import {
   SaveOutlined,
 } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
+import TextResultExport from "@/app/components/TextResultExport";
 import StatsFooter from "@/app/components/StatsFooter";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
@@ -730,25 +730,25 @@ const TextJoiner = () => {
               )}
               <span className={styles.spacer} />
               {result && (
-                <span className={styles.tools}>
+                <>
                   <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(result)}>
                     {tCommon("copy")}
                   </Button>
-                  <Select<"auto" | JoinerExportFormat>
-                    size="small"
-                    className={styles.exportFormat}
-                    aria-label={tCommon("exportFormat")}
-                    value={exportChoice}
-                    onChange={setExportChoice}
-                    options={[
-                      { value: "auto", label: t("exportFormatAuto", { ext: autoFormat }) },
-                      ...(Object.keys(JOINER_EXPORT_FORMATS) as JoinerExportFormat[]).map((value) => ({ value, label: "." + value })),
-                    ]}
+                  <TextResultExport
+                    content={result}
+                    baseName="joined_text"
+                    formats={JOINER_EXPORT_FORMATS}
+                    format={exportFormat}
+                    onFormatChange={setExportChoice}
+                    automatic={{
+                      label: t("exportFormatAuto", { ext: autoFormat }),
+                      selected: exportChoice === "auto",
+                      onSelect: () => setExportChoice("auto"),
+                    }}
+                    invalidJsonMessage={t("invalidJsonExport")}
+                    hint={exportFormat !== autoFormat ? t("exportExtensionHint") : undefined}
                   />
-                  <Button type="primary" size="small" icon={<DownloadOutlined aria-hidden />} onClick={() => void exportFile(result, "joined_text." + exportFormat, JOINER_EXPORT_FORMATS[exportFormat])}>
-                    {tCommon("exportFile")}
-                  </Button>
-                </span>
+                </>
               )}
             </div>
 

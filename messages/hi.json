@@ -105,6 +105,8 @@
   "TextJoiner": {
     "pastedHeader": "पेस्ट की गई पहली पंक्ति को CSV/TSV के शीर्षक बनाएँ",
     "multilineCells": "सेल के अंदर के लाइन ब्रेक \\n के रूप में दिखते हैं और नतीजे में बने रहते हैं।",
+    "exportExtensionHint": "सिर्फ़ फ़ाइल का एक्सटेंशन बदलता है। सामग्री टेम्पलेट से तय होती है।",
+    "invalidJsonExport": "नतीजा मान्य JSON नहीं है। टेम्पलेट जाँचें या “JSON ऐरे” प्रीसेट चुनें।",
     "exportFormatAuto": "स्वचालित (.{ext})",
     "includeHeader": "शीर्षक पंक्ति जोड़ें",
     "headerColumn": "कॉलम {num} का शीर्षक",

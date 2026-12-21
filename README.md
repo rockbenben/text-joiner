@@ -39,7 +39,7 @@
 3. Configure the **line separator** and an optional **global prefix / suffix** to wrap the whole block.
 4. Choose how to handle **uneven columns** (pad vs. truncate) and whether to **skip empty rows**.
 5. Or just click a **preset** (CSV / SQL VALUES / SQL IN / JSON / Markdown) to fill everything in.
-6. **Copy** or **export** the generated result.
+6. Choose TXT, CSV, TSV, Markdown, JSON or SQL in the result toolbar. Presets suggest an extension but changing it does not rewrite the result. JSON export is blocked while the result is invalid; fix the template or save the same text as TXT.
 
 ## Common Recipes
 
