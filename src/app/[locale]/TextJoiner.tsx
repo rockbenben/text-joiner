@@ -1,6 +1,8 @@
 "use client";
-import React, { useMemo, useState, useRef, useEffect } from "react";
-import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Switch, Tooltip, type GetRef } from "antd";
+import PreviewTextArea, { useSnippetEditor } from "@/app/components/PreviewTextArea";
+import { readTextFile } from "@/app/utils/readTextFile";
+import React, { useMemo, useState } from "react";
+import { App, Button, Input, InputNumber, Modal, Popconfirm, Segmented, Switch, Tooltip } from "antd";
 import {
   ClearOutlined,
   CloseOutlined,
@@ -17,6 +19,7 @@ import TextResultExport from "@/app/components/TextResultExport";
 import StatsFooter from "@/app/components/StatsFooter";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
+import { textAreaSizing } from "@/app/lib/largeTextPolicy";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { usePresetCollection } from "@/app/hooks/usePresetCollection";
 import { useFileExport } from "@/app/hooks/useFileExport";
@@ -63,9 +66,10 @@ const TextJoiner = () => {
   const [autoSplitPaste, setAutoSplitPaste] = useLocalStorage("text-joiner-autoSplitPaste", true);
   const [firstRowHeader, setFirstRowHeader] = useLocalStorage("text-joiner-firstRowHeader", false);
 
-  // 点 {N} 芯片把占位符插到模板光标处：需拿到 textarea DOM 读/写选区
-  const templateRef = useRef<GetRef<typeof TextArea>>(null);
-  const pendingCaret = useRef<number | null>(null);
+  const editor = useSnippetEditor(template, (text) => {
+    setTemplate(text);
+    setActiveBuiltinKey("");
+  });
 
   // 渲染始终以 cols 为准：columnCount 越界钳到 1..MAX，缺位的内容取空串
   const colCount = Math.min(Math.max(columnCount, 1), MAX_COLUMNS);
@@ -148,7 +152,7 @@ const TextJoiner = () => {
       const file = input.files?.[0];
       if (!file) return;
       try {
-        const cfg = parseJoinerConfig(await file.text());
+        const cfg = parseJoinerConfig(await readTextFile(file, { mode: "utf8" }));
         joinerStore.setItems(cfg.presets);
         joinerStore.setActiveId(""); // 旧 active 可能指向已不存在的模板
         setActiveBuiltinKey(""); // 导入应用自己的模板，脱离活内置预设
@@ -185,32 +189,6 @@ const TextJoiner = () => {
       next[index] = { text: value, escaped: value !== "" && prev[index]?.escaped };
       return next;
     });
-
-  const getTemplateEl = (): HTMLTextAreaElement | null => templateRef.current?.resizableTextArea?.textArea ?? null;
-
-  // 点 {N} 芯片插入占位符：聚焦时插到光标处（替换选区），未聚焦则追加到末尾。
-  // 记下目标光标位，待 template 提交后由 effect 恢复焦点与光标，方便连续插/编辑。
-  const insertPlaceholder = (n: number) => {
-    const token = `{${n}}`;
-    const el = getTemplateEl();
-    const focused = !!el && document.activeElement === el;
-    const start = focused ? el.selectionStart : template.length;
-    const end = focused ? el.selectionEnd : template.length;
-    pendingCaret.current = start + token.length;
-    setTemplate(template.slice(0, start) + token + template.slice(end));
-    setActiveBuiltinKey(""); // 手动编辑，脱离活内置预设
-  };
-
-  useEffect(() => {
-    const pos = pendingCaret.current;
-    if (pos == null) return;
-    pendingCaret.current = null;
-    const el = getTemplateEl();
-    if (el) {
-      el.focus();
-      el.setSelectionRange(pos, pos);
-    }
-  }, [template]);
 
   // 从 Excel/表格复制的多列是 TSV（列 Tab、行换行）。粘贴内容含 Tab 即当整张表：
   // 拆列铺到各列框、列数联动（模板随之扩/截）。不含 Tab 的普通粘贴走默认（进单框）。
@@ -393,8 +371,9 @@ const TextJoiner = () => {
                           type="button"
                           className={`${styles.colBadge} ${isUsed ? styles.colBadgeUsed : ""}`}
                           aria-label={t("insertPlaceholder", { num: colNum })}
+                          disabled={editor.readOnly}
                           onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => insertPlaceholder(colNum)}
+                          onClick={() => editor.insert(`{${colNum}}`)}
                         >
                           {`{${colNum}}`}
                         </button>
@@ -414,12 +393,12 @@ const TextJoiner = () => {
                       </div>
                     </div>
                     <div className={styles.colAreaWrap}>
-                      <TextArea
+                      <PreviewTextArea
                         variant="borderless"
                         rows={colCount > 4 ? 4 : 5}
                         className={styles.colArea}
                         value={val}
-                        onChange={(e) => setColumnValue(i, e.target.value)}
+                        onEdit={(text) => setColumnValue(i, text)}
                         onPaste={handleColumnPaste}
                         aria-describedby={columnValues[i]?.escaped ? "tj-multiline-note" : undefined}
                         dir="auto"
@@ -505,16 +484,11 @@ const TextJoiner = () => {
 
               {/* Focal Monospace Template Box */}
               <div className={styles.templateBox}>
-                <TextArea
-                  ref={templateRef}
+                <PreviewTextArea
+                  {...editor.field}
                   variant="borderless"
-                  autoSize={{ minRows: 2, maxRows: 6 }}
+                  {...textAreaSizing(template, 2, 6)}
                   className={styles.area}
-                  value={template}
-                  onChange={(e) => {
-                    setTemplate(e.target.value);
-                    setActiveBuiltinKey("");
-                  }}
                   dir="auto"
                   aria-label={t("template")}
                 />
@@ -531,8 +505,9 @@ const TextJoiner = () => {
                         type="button"
                         className={`${styles.tokenChip} ${isUsed ? styles.tokenChipUsed : ""}`}
                         aria-label={t("insertPlaceholder", { num: colNum })}
+                        disabled={editor.readOnly}
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => insertPlaceholder(colNum)}
+                        onClick={() => editor.insert(`{${colNum}}`)}
                       >
                         {`{${colNum}}`}
                       </button>
@@ -559,16 +534,16 @@ const TextJoiner = () => {
                     {includeHeader && (
                       <div className={styles.headerInputs}>
                         {cols.map((_, index) => (
-                          <TextArea
+                          <PreviewTextArea
                             key={index}
-                            autoSize={{ minRows: 1, maxRows: 3 }}
+                            {...textAreaSizing(headerNames[index] ?? "", 1, 3)}
                             size="small"
                             value={headerNames[index] ?? ""}
                             aria-label={t("headerColumn", { num: index + 1 })}
                             placeholder={t("headerColumn", { num: index + 1 })}
-                            onChange={(event) => {
+                            onEdit={(text) => {
                               const next = [...headerNames];
-                              next[index] = event.target.value;
+                              next[index] = text;
                               setHeaderNames(next);
                             }}
                           />
