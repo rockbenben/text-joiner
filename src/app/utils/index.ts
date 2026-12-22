@@ -1,4 +1,5 @@
 export * from "./delimitedText";
+export * from "./encoding";
 export * from "./exportDir";
 export * from "./fileUtils";
 export * from "./jsonNumbers";
