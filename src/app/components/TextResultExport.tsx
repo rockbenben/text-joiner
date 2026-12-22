@@ -4,6 +4,8 @@ import { useId, useMemo } from "react";
 import { Button, Dropdown, Space } from "antd";
 import { DownOutlined, DownloadOutlined, ExclamationCircleOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
+import { useComputation } from "@/app/hooks/useComputation";
+import { run } from "@/app/lib/computation/validateJson";
 import { useFileExport } from "@/app/hooks/useFileExport";
 import styles from "./textResultExport.module.css";
 
@@ -25,15 +27,8 @@ export default function TextResultExport<F extends string>({
   const exportFile = useFileExport();
   const id = useId();
   const fileName = `${baseName}.${format}`;
-  const invalid = useMemo(() => {
-    if (format !== "json" || !content) return false;
-    try {
-      JSON.parse(content);
-      return false;
-    } catch {
-      return true;
-    }
-  }, [content, format]);
+  const input = useMemo(() => ({ source: format === "json" ? content : "" }), [content, format]);
+  const { data: invalid, notice: validation } = useComputation("validateJson", run, input);
   const notice = invalid ? invalidJsonMessage : hint;
   const items = (Object.keys(formats) as F[]).map((key) => ({
     key,
@@ -50,7 +45,7 @@ export default function TextResultExport<F extends string>({
           aria-label={t("exportFile")}
           aria-describedby={notice ? `${id} ${id}-notice` : id}
           title={fileName}
-          disabled={!content || invalid}
+          disabled={!content || invalid || !!validation}
           onClick={() => void exportFile(content, fileName, formats[format])}>
           {t("exportFile")} <bdi id={id} dir="ltr">.{format}</bdi>
         </Button>
@@ -73,6 +68,7 @@ export default function TextResultExport<F extends string>({
           />
         </Dropdown>
       </Space.Compact>
+      {validation}
       {notice && (
         <span className={`${styles.notice}${invalid ? ` ${styles.noticeInvalid}` : ""}`} role="status" id={`${id}-notice`}>
           {invalid && <ExclamationCircleOutlined aria-hidden />}

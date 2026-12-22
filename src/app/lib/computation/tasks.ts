@@ -1,5 +1,6 @@
 // Keep each tool in its own lazy chunk. The main bundle only imports the types here.
 export const loaders = {
+  validateJson: () => import("./validateJson"),
   readFile: () => import("./readFileTask"),
 };
 
