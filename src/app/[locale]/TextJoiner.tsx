@@ -8,6 +8,8 @@ import {
   CloseOutlined,
   CopyOutlined,
   ExportOutlined,
+  FileDoneOutlined,
+  FileTextOutlined,
   ImportOutlined,
   MergeCellsOutlined,
   MinusOutlined,
@@ -289,6 +291,7 @@ const TextJoiner = () => {
     if (preset) applyBuiltin(preset);
   };
 
+  const quickExample = JOINER_EXAMPLES.find((example) => example.columns.length === colCount);
   const colsGridTier = colCount <= 4 ? String(colCount) : "many";
 
   return (
@@ -297,13 +300,24 @@ const TextJoiner = () => {
         {/* ── Tier 1: Full-width Columns Deck ─────────────────────────────────── */}
         <section className={styles.deck} aria-label={t("columnsTitle")}>
           <div className={styles.head}>
-            <span className={styles.paneTitle}>
-              <span className={styles.titleDot} aria-hidden />
+            <span className="tool-pane-title">
+              <FileTextOutlined aria-hidden />
               {t("columnsTitle")}
             </span>
             {hasRowMismatch && <span className={styles.mismatchPill}>{t("rowsMismatch")}</span>}
             <span className={styles.spacer} />
             <div className={styles.tools}>
+              {quickExample && template.trim() && !columnValues.some((column) => column?.text) && (
+                <Button
+                  color="primary"
+                  variant="filled"
+                  size="small"
+                  icon={<FileTextOutlined aria-hidden />}
+                  onClick={() => setColumnValues(quickExample.columns.map((text) => ({ text })))}
+                >
+                  {tCommon("loadExample")}
+                </Button>
+              )}
               {/* 减小列数不截断内容：超出列休眠保留，调回即恢复，输出只读取前 N 列 */}
               <div className={styles.stepper}>
                 <span className={styles.stepperLabel}>{t("columnCount")}</span>
@@ -434,8 +448,8 @@ const TextJoiner = () => {
           {/* Left Pane: Template, Presets, Assembly & Row Handling */}
           <section className={`${styles.pane} ${styles.paneEditor}`}>
             <div className={styles.head}>
-              <span className={styles.paneTitle}>
-                <span className={styles.titleDot} aria-hidden />
+              <span className="tool-pane-title">
+                <FileTextOutlined aria-hidden />
                 {t("template")}
               </span>
               <span className={styles.spacer} />
@@ -561,6 +575,7 @@ const TextJoiner = () => {
                     </Tooltip>
                     <Input
                       id="tj-line-separator"
+                      dir="ltr"
                       size="small"
                       className={styles.monoInput}
                       value={lineSeparator}
@@ -696,8 +711,8 @@ const TextJoiner = () => {
           {/* Right Pane: Live Output / Scenario Examples / Empty Causes */}
           <section className={`${styles.pane} ${styles.paneResult}`}>
             <div className={styles.head}>
-              <span className={styles.paneTitle}>
-                <span className={styles.titleDotAccent} aria-hidden />
+              <span className="tool-pane-title">
+                <FileDoneOutlined aria-hidden />
                 {tCommon("result")}
               </span>
               {result && joined.rowCount > 0 && (
@@ -706,7 +721,7 @@ const TextJoiner = () => {
               <span className={styles.spacer} />
               {result && (
                 <>
-                  <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(result)}>
+                  <Button type="text" size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(result)}>
                     {tCommon("copy")}
                   </Button>
                   <TextResultExport
@@ -764,12 +779,12 @@ const TextJoiner = () => {
                       <button key={ex.key} type="button" className={styles.exampleCard} onClick={() => applyExample(ex)}>
                         <div className={styles.exampleHead}>
                           <span className={styles.exampleLabel}>{t(ex.presetKey)}</span>
-                          <span className={styles.exampleMeta}>{`${ex.colCount} × ${ex.rowCount}`}</span>
+                          <span className={styles.exampleMeta} dir="ltr">{`${ex.colCount} × ${ex.rowCount}`}</span>
                         </div>
                         <span className={styles.exampleArrow} aria-hidden>
                           ↓
                         </span>
-                        <pre className={styles.exampleOutput}>{ex.preview}</pre>
+                        <pre className={`${styles.exampleOutput} line-clamp-4`} dir="ltr">{ex.preview}</pre>
                       </button>
                     ))}
                   </div>

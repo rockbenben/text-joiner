@@ -36,16 +36,19 @@ export default function TextResultExport<F extends string>({
     onClick: () => onFormatChange(key),
   }));
 
+  const exportDisabled = !content || invalid || !!validation;
+
   return (
     <>
       <Space.Compact size="small" className={styles.controls}>
         <Button
           type="primary"
+          className="result-export-btn"
           icon={<DownloadOutlined aria-hidden />}
           aria-label={t("exportFile")}
           aria-describedby={notice ? `${id} ${id}-notice` : id}
           title={fileName}
-          disabled={!content || invalid || !!validation}
+          disabled={exportDisabled}
           onClick={() => void exportFile(content, fileName, formats[format])}>
           {t("exportFile")} <bdi id={id} dir="ltr">.{format}</bdi>
         </Button>
@@ -60,6 +63,7 @@ export default function TextResultExport<F extends string>({
           }}>
           <Button
             type="primary"
+            className="result-export-btn"
             disabled={!content}
             aria-label={t("exportFormat")}
             aria-haspopup="menu"

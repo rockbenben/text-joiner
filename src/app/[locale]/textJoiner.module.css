@@ -37,6 +37,12 @@
   border-color: var(--accent-border);
 }
 
+.paneResult .head {
+  background: var(--accent-soft);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
 .head {
   display: flex;
   align-items: center;
@@ -45,33 +51,6 @@
   min-height: 46px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--border-subtle);
-}
-
-.paneTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.titleDot,
-.titleDotAccent {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.titleDot {
-  background: var(--border-default);
-}
-
-.titleDotAccent {
-  background: var(--accent);
 }
 
 .mismatchPill {
@@ -91,11 +70,7 @@
 .countBadge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm, 6px);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent-text);
+  color: var(--text-tertiary);
   font-family: var(--tj-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -220,14 +195,10 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md, 8px);
   background: var(--bg-surface);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.colCard:hover {
-  border-color: var(--border-default);
 }
 
 .colCard:focus-within {
@@ -498,7 +469,6 @@
 /* A1 block section for Assembly + Row handling */
 .subSection {
   background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md, 8px);
   padding: 12px;
   display: flex;
@@ -515,10 +485,9 @@
 }
 
 .subTitle {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.02em;
+  color: var(--text-primary);
 }
 
 .assemblyFormula {
@@ -718,22 +687,22 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 14px;
-  padding: 20px 16px;
+  padding: 14px 16px;
 }
 
 .emptyHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 10px;
 }
 
 .emptyBadge {
-  width: 36px;
-  height: 36px;
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-md, 8px);
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -783,13 +752,13 @@
   text-align: start;
   cursor: pointer;
   min-width: 0;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
-.exampleCard:hover {
+.exampleCard:hover,
+.exampleCard:focus-visible {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
+  background: var(--accent-soft);
 }
 
 .exampleHead {
@@ -802,7 +771,7 @@
 .exampleLabel {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--accent-text);
 }
 
 .exampleMeta {
@@ -843,15 +812,6 @@
   .exampleCard {
     transition: none;
   }
-
-  .exampleCard:hover {
-    transform: none;
-  }
-}
-
-/* Keep the export control and header fields usable in narrow panes. */
-.paneResult .head {
-  flex-wrap: wrap;
 }
 
 .headerToggle {
