@@ -114,6 +114,17 @@
   border-radius: var(--radius-sm, 6px);
   background: var(--bg-subtle);
   padding: 1px;
+  transition: border-color 0.16s ease;
+}
+
+.stepperGroup:focus-within {
+  border-color: var(--accent);
+}
+
+.stepperGroup :global(.ant-input-number-borderless:focus-visible),
+.stepperGroup :global(.ant-input-number-borderless:focus-within) {
+  outline: none;
+  box-shadow: none;
 }
 
 .stepperBtn {
@@ -800,6 +811,7 @@
 @media (prefers-reduced-motion: reduce) {
   .deck,
   .pane,
+  .stepperGroup,
   .stepperBtn,
   .colCard,
   .colBadge,
